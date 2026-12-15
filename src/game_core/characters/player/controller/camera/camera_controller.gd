@@ -69,3 +69,5 @@ func _apply_active_values() -> void:
 	camera_boom.spring_length = _active_distance
 	camera_boom.rotation.x = pitch
 	camera_arm.rotation.y = yaw
+	target.facing_direction_node.global_rotation = camera.global_rotation
+	

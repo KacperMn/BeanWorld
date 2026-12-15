@@ -211,6 +211,7 @@ script = ExtResource("2_omdve")
 stats_component = SubResource("Resource_3y4gi")
 
 [node name="CameraController" parent="." index="0" unique_id=1815940602 instance=ExtResource("3_bes5w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5070994, 0)
 
 [node name="Armature" type="Node3D" parent="." index="1" unique_id=548220542]
 transform = Transform3D(-0.272, 0, -9.452337e-08, 0, 0.4, 0, 4.1070862e-08, 0, -0.626, 0.00535089, 0.3136379, 0.0103911)
