@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://ctiejsn2dc1vc"]
 
 [ext_resource type="Script" uid="uid://bco5x67o70r66" path="res://src/game_core/game_core.gd" id="1_5gor7"]
-[ext_resource type="PackedScene" uid="uid://cwlfarp2hmwbv" path="res://src/ui/pause_menu.tscn" id="1_72k5g"]
+[ext_resource type="PackedScene" uid="uid://cwlfarp2hmwbv" path="res://src/game_core/ui/pause_menu.tscn" id="1_72k5g"]
+[ext_resource type="PackedScene" uid="uid://hjgb0hia5u5a" path="res://src/game_core/ui/HUD/hud.tscn" id="3_3roic"]
 
 [node name="GameCore" type="Node" unique_id=793640333]
 script = ExtResource("1_5gor7")
 
 [node name="PauseMenu" parent="." unique_id=766270259 instance=ExtResource("1_72k5g")]
+
+[node name="HUD" parent="." unique_id=212939291 instance=ExtResource("3_3roic")]
 
 [connection signal="back_to_game" from="PauseMenu" to="." method="toggle_game_paused"]
 [connection signal="exit_to_main" from="PauseMenu" to="." method="on_back_to_main"]

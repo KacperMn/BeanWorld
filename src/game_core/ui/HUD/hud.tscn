@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://hjgb0hia5u5a"]
+
+[ext_resource type="Script" uid="uid://blxgkiciusbq7" path="res://src/game_core/ui/HUD/hud.gd" id="1_sll8s"]
+[ext_resource type="PackedScene" uid="uid://b67egc8jhh6kq" path="res://src/game_core/ui/HUD/ability_container.tscn" id="2_171be"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jj4qf"]
+bg_color = Color(0, 0, 0, 0.4392157)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_171be"]
+bg_color = Color(1, 0.34509805, 0.30588236, 0.75686276)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+
+[node name="HUD" type="CanvasLayer" unique_id=212939291]
+script = ExtResource("1_sll8s")
+
+[node name="Root" type="Control" parent="." unique_id=64869829]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HealthBar" type="ProgressBar" parent="Root" unique_id=2067246009]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -56.0
+offset_right = 802.5
+offset_bottom = -39.0
+grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_jj4qf")
+theme_override_styles/fill = SubResource("StyleBoxFlat_171be")
+step = 1.0
+show_percentage = false
+
+[node name="AbilityContainer" parent="Root" unique_id=683738162 instance=ExtResource("2_171be")]
+layout_mode = 1
+offset_left = -25.0
+offset_top = -374.0

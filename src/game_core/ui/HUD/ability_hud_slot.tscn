@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dv8mwykgxiuaw"]
+
+[ext_resource type="Script" uid="uid://bx2bdrcydp50k" path="res://src/game_core/ui/HUD/ability_hud_slot.gd" id="1_fspod"]
+
+[node name="AbilityHUDSlot" type="VBoxContainer" unique_id=170879061]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_fspod")
+
+[node name="AbilityIcon" type="ColorRect" parent="." unique_id=368314864]
+custom_minimum_size = Vector2(25, 25)
+custom_maximum_size = Vector2(25, 25)
+layout_mode = 2
+size_flags_horizontal = 8
+color = Color(0.17560622, 0.17560622, 0.17560622, 0.8)
+
+[node name="NameLabel" type="Label" parent="." unique_id=1359841438]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 2
+
+[node name="KeyLabel" type="Label" parent="." unique_id=804857399]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 2

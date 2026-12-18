@@ -2,10 +2,10 @@
 extends Node
 
 var MAIN_MENU_UID = preload("uid://og0gtlg177wk")
-
-@onready var game_core = $GameCore
+var GAME_CORE_UID = preload("uid://ctiejsn2dc1vc")
 
 var main_menu: Control
+var game_core: Node
 
 func _ready() -> void:
 	main_menu = MAIN_MENU_UID.instantiate()
@@ -13,7 +13,11 @@ func _ready() -> void:
 	add_child(main_menu)
 
 func load_game(savefile: String) -> void:
+	game_core = GAME_CORE_UID.instantiate()
+	add_child(game_core)
 	game_core.load_game(savefile)
+	game_core.back_to_main.connect(_on_exit_to_main_menu)
+	game_core.exit_game.connect(_on_quit)
 	main_menu.close_menu()
 
 func _on_exit_to_main_menu() -> void:

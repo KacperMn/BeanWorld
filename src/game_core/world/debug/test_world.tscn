@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cg2qbxupgei15"]
 
-[ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/characters/player/player.tscn" id="1_cw1nv"]
-[ext_resource type="PackedScene" uid="uid://c5dow4mguclni" path="res://src/game_core/characters/bean/bean.tscn" id="2_2h823"]
-[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entity/base_entity/stats_component/stats_component.gd" id="2_72ytv"]
+[ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/entities/characters/player/player.tscn" id="1_cw1nv"]
+[ext_resource type="PackedScene" uid="uid://c5dow4mguclni" path="res://src/game_core/entities/characters/bean/bean.tscn" id="2_2h823"]
+[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="2_72ytv"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dxppu"]
 sky_horizon_color = Color(0.662243, 0.671743, 0.686743, 1)

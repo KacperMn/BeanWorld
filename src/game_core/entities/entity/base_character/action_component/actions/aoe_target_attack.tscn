@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dvm5jlxoatx1n"]
+
+[ext_resource type="PackedScene" uid="uid://djdmnbgwwdwvu" path="res://src/game_core/entities/entity/base_character/action_component/actions/base_actions/aoe_target_action.tscn" id="1_x5vxy"]
+[ext_resource type="Script" uid="uid://cfp5rj4noibc5" path="res://src/game_core/entities/entity/base_character/action_component/action_effect/action_effect.gd" id="2_8716m"]
+[ext_resource type="Script" uid="uid://jyvenp865rqi" path="res://src/game_core/entities/entity/base_character/action_component/action_effect/damage_effect.gd" id="3_8716m"]
+
+[sub_resource type="Resource" id="Resource_f5njo"]
+script = ExtResource("3_8716m")
+metadata/_custom_type_script = "uid://jyvenp865rqi"
+
+[node name="AOETargetAttack" unique_id=1814635261 instance=ExtResource("1_x5vxy")]
+effects = Array[ExtResource("2_8716m")]([SubResource("Resource_f5njo")])
+action_name = "AOE Target Attack"
+
+[node name="RangeArea" parent="." index="0" unique_id=451600284]
+radius = 2.0

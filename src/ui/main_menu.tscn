@@ -192,6 +192,23 @@ horizontal_alignment = 1
 vertical_alignment = 1
 uppercase = true
 
+[node name="SettingsBackButton" type="Button" parent="SettingsScreen" unique_id=411223700]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = -190.0
+offset_right = 290.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "Back"
+
 [connection signal="pressed" from="TitleScreen/VBoxContainer/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="TitleScreen/VBoxContainer/LoadGameButton" to="." method="_on_load_game_button_pressed"]
 [connection signal="pressed" from="TitleScreen/VBoxContainer/OptionsButton" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="SettingsScreen/SettingsBackButton" to="." method="_on_settings_back_button_pressed"]

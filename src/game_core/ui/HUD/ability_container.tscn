@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://b67egc8jhh6kq"]
+
+[ext_resource type="PackedScene" uid="uid://dv8mwykgxiuaw" path="res://src/game_core/ui/HUD/ability_hud_slot.tscn" id="1_32ywi"]
+[ext_resource type="Script" uid="uid://dw2l5a251uicr" path="res://src/game_core/ui/HUD/ability_container.gd" id="1_fcrcu"]
+
+[node name="AbilityContainer" type="VBoxContainer" unique_id=683738162]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -102.0
+offset_top = -367.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("1_fcrcu")
+
+[node name="AbilityHUDSlot1" parent="." unique_id=170879061 instance=ExtResource("1_32ywi")]
+layout_mode = 2
+
+[node name="AbilityHUDSlot2" parent="." unique_id=636343685 instance=ExtResource("1_32ywi")]
+layout_mode = 2
+
+[node name="AbilityHUDSlot3" parent="." unique_id=271887408 instance=ExtResource("1_32ywi")]
+layout_mode = 2
+
+[node name="AbilityHUDSlot4" parent="." unique_id=2132409194 instance=ExtResource("1_32ywi")]
+layout_mode = 2
+
+[node name="AbilityHUDSlot5" parent="." unique_id=1541725838 instance=ExtResource("1_32ywi")]
+layout_mode = 2
+
+[node name="AbilityHUDSlot6" parent="." unique_id=1770465402 instance=ExtResource("1_32ywi")]
+layout_mode = 2
