@@ -2,7 +2,13 @@
 
 [ext_resource type="Script" uid="uid://b3ialfa2hggw3" path="res://src/game_core/world/world_generation/mesh_generation/terrain.gd" id="1_06aa3"]
 [ext_resource type="Shader" uid="uid://tnx161cfor4t" path="res://src/game_core/world/world_generation/mesh_generation/terrain.gdshader" id="1_dndda"]
+[ext_resource type="FastNoiseLite" uid="uid://56yl350g26oe" path="res://src/game_core/world/world_generation/noise/base_terrain_noise.tres" id="3_1g3od"]
 [ext_resource type="Script" uid="uid://c3v85d2pto72" path="res://src/game_core/world/world_generation/mesh_generation/magic_focus.gd" id="3_owk2m"]
+[ext_resource type="FastNoiseLite" uid="uid://dsm5oeudxe3kn" path="res://src/game_core/world/world_generation/noise/shore_noise.tres" id="4_og67d"]
+[ext_resource type="FastNoiseLite" uid="uid://cgorf31ne8xii" path="res://src/game_core/world/world_generation/noise/biome_edge_noise.tres" id="6_jc7h7"]
+[ext_resource type="FastNoiseLite" uid="uid://dd2ro4fih5m3o" path="res://src/game_core/world/world_generation/noise/detail_noise.tres" id="7_78bjd"]
+[ext_resource type="FastNoiseLite" uid="uid://b58wnevkegyg8" path="res://src/game_core/world/world_generation/noise/mountain_range_noise.tres" id="7_jc7h7"]
+[ext_resource type="Script" uid="uid://5g2tcqocjsge" path="res://src/game_core/world/world_generation/mesh_generation/terrain_generator.gd" id="7_og67d"]
 
 [sub_resource type="Gradient" id="Gradient_dndda"]
 offsets = PackedFloat32Array(0.040642723, 0.45652175, 0.9102079)
@@ -27,7 +33,7 @@ gradient = SubResource("Gradient_52q67")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dndda"]
 render_priority = 0
 shader = ExtResource("1_dndda")
-shader_parameter/height = 22.0
+shader_parameter/height = 297.6
 shader_parameter/color_gradient = SubResource("GradientTexture1D_dndda")
 shader_parameter/forest_gradient = SubResource("GradientTexture1D_vwp6g")
 shader_parameter/frost_gradient = SubResource("GradientTexture1D_52q67")
@@ -44,44 +50,43 @@ shader_parameter/rock_color = Color(0.35, 0.33, 0.32, 1)
 shader_parameter/rock_slope_min = 0.3
 shader_parameter/rock_slope_max = 0.55
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_owk2m"]
-noise_type = 3
-seed = 2145409717
-frequency = 0.0088
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_fr5t6"]
+seed = 1034782964
+frequency = 0.0008
 
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_82gla"]
-seed = 593707884
-frequency = 0.0034
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_inytw"]
+seed = 32226499
+frequency = 0.0004
+fractal_octaves = 1
+fractal_gain = 1.0
 
-[sub_resource type="Resource" id="Resource_wm7lk"]
-script = ExtResource("3_owk2m")
-radius = 70.0
-core = 0.75
-metadata/_custom_type_script = "uid://c3v85d2pto72"
-
-[sub_resource type="Resource" id="Resource_d7q0x"]
-script = ExtResource("3_owk2m")
-biome = 1
-metadata/_custom_type_script = "uid://c3v85d2pto72"
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_isv64"]
-seed = 632841223
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_oya53"]
-seed = 1535255458
+[sub_resource type="Resource" id="Resource_3roic"]
+script = ExtResource("7_og67d")
+world_seed = 2526472298
+size = 2048.0
+noise = ExtResource("3_1g3od")
+height = 15.0
+base_wavelength = null
+hills_noise = SubResource("FastNoiseLite_inytw")
+hilliness_noise = SubResource("FastNoiseLite_fr5t6")
+hills_height = 12.0
+hills_min_amount = 0.1
+range_noise = ExtResource("7_jc7h7")
+range_height = 260.0
+range_arc_degrees = 220.0
+range_radius = 0.45999999999999996
+range_width = 60.0
+range_meander = 0.1
+range_pass_depth = 0.9
+shore_noise = ExtResource("4_og67d")
+biome_edge_noise = ExtResource("6_jc7h7")
+detail_noise = ExtResource("7_78bjd")
+detail_wavelength = null
 
 [node name="Terrain" type="MeshInstance3D" unique_id=1370598278]
 material_override = SubResource("ShaderMaterial_dndda")
 script = ExtResource("1_06aa3")
-world_seed = 4246208713
-resolution = 256
+generator = SubResource("Resource_3roic")
+resolution = 1024
 generate_collision = null
-noise = SubResource("FastNoiseLite_owk2m")
-height = 8.0
-island_radii = Vector2(0.7, 0.7)
-shore_width = 0.5
-shore_irregularity = 0.49
-shore_noise = SubResource("FastNoiseLite_82gla")
-foci = Array[ExtResource("3_owk2m")]([SubResource("Resource_wm7lk"), SubResource("Resource_d7q0x")])
-biome_edge_noise = SubResource("FastNoiseLite_isv64")
-detail_noise = SubResource("FastNoiseLite_oya53")
+collision_spacing = null

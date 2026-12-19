@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://bmhgquvodfa1f"
 [node name="CameraBoom" type="SpringArm3D" parent="CameraArm" unique_id=1963531723]
 collision_mask = 3
 spring_length = 3.0
+margin = 10.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraArm/CameraBoom" unique_id=1450509354]
