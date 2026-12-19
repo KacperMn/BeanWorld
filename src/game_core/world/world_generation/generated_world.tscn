@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://rxs8vwtjuarj"]
 
-[ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/mesh_generation/terrain.tscn" id="1_xjgmd"]
-[ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/entities/characters/player/player.tscn" id="2_fls1g"]
-[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="3_noemc"]
+[ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/mesh_generation/terrain.tscn" id="1_inytw"]
+[ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/entities/characters/player/player.tscn" id="2_fr5t6"]
+[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="3_skewu"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j6m18"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -17,12 +17,13 @@ sky = SubResource("Sky_xjgmd")
 tonemap_mode = 2
 glow_enabled = true
 
-[sub_resource type="Resource" id="Resource_fls1g"]
+[sub_resource type="Resource" id="Resource_inytw"]
 resource_local_to_scene = true
-script = ExtResource("3_noemc")
+script = ExtResource("3_skewu")
+base_jump_force = 8.0
 metadata/_custom_type_script = "uid://bqwujd4cjcmh5"
 
-[node name="world_example" type="Node3D" unique_id=1497900705]
+[node name="generated_world" type="Node3D" unique_id=1497900705]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1984216237]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
@@ -32,9 +33,9 @@ directional_shadow_max_distance = 1.0
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2137064921]
 environment = SubResource("Environment_m1pcu")
 
-[node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_xjgmd")]
+[node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_inytw")]
 generate_collision = true
 
-[node name="Player" parent="." unique_id=558103743 instance=ExtResource("2_fls1g")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39956284, 25.36684, 0.04201284)
-stats_component = SubResource("Resource_fls1g")
+[node name="Player" parent="." unique_id=558103743 instance=ExtResource("2_fr5t6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.905449, 0)
+stats_component = SubResource("Resource_inytw")

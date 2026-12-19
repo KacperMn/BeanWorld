@@ -1,6 +1,7 @@
 extends Node
 
 var TEST_WORLD = preload("uid://cg2qbxupgei15")
+var GENERATED_WORLD = preload("uid://rxs8vwtjuarj")
 
 signal back_to_main
 signal exit_game
@@ -21,8 +22,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func load_game(savefile: String) -> void:
-	if savefile == "":
+	if savefile == "test_world":
 		game_world = TEST_WORLD.instantiate()
+	elif savefile == "generated_world":
+		game_world = GENERATED_WORLD.instantiate()
 	else:
 		pass
 	add_child(game_world)

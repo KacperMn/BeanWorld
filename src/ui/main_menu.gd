@@ -20,10 +20,13 @@ func _ready() -> void:
 
 func _on_new_game_button_pressed() -> void:
 	show_screen(Screen.LOADING)
-	load_game.emit("")
+	await RenderingServer.frame_post_draw
+	load_game.emit("generated_world")
 
 func _on_load_game_button_pressed() -> void:
-	pass
+	show_screen(Screen.LOADING)
+	await RenderingServer.frame_post_draw
+	load_game.emit("test_world")
 
 func _on_options_button_pressed() -> void:
 	show_screen(Screen.SETTINGS)

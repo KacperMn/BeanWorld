@@ -108,7 +108,7 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_tam24")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_qkuje")
 theme_override_styles/hover = SubResource("StyleBoxFlat_qoywa")
-text = "New Game"
+text = "Generated World"
 
 [node name="LoadGameButton" type="Button" parent="TitleScreen/VBoxContainer" unique_id=1686659494]
 layout_mode = 2
@@ -120,7 +120,7 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_tam24")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_qkuje")
 theme_override_styles/hover = SubResource("StyleBoxFlat_qoywa")
-text = "Load Game"
+text = "Test World"
 
 [node name="OptionsButton" type="Button" parent="TitleScreen/VBoxContainer" unique_id=1991592335]
 layout_mode = 2
