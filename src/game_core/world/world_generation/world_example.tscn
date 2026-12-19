@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://rxs8vwtjuarj"]
 
+[ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/mesh_generation/terrain.tscn" id="1_xjgmd"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j6m18"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
 ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -22,3 +24,5 @@ directional_shadow_max_distance = 1.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2137064921]
 environment = SubResource("Environment_m1pcu")
+
+[node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_xjgmd")]
