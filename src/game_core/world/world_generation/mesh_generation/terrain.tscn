@@ -27,7 +27,7 @@ gradient = SubResource("Gradient_52q67")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dndda"]
 render_priority = 0
 shader = ExtResource("1_dndda")
-shader_parameter/height = 30.0
+shader_parameter/height = 38.0
 shader_parameter/color_gradient = SubResource("GradientTexture1D_dndda")
 shader_parameter/forest_gradient = SubResource("GradientTexture1D_vwp6g")
 shader_parameter/frost_gradient = SubResource("GradientTexture1D_52q67")
@@ -45,10 +45,13 @@ shader_parameter/rock_slope_min = 0.3
 shader_parameter/rock_slope_max = 0.55
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_owk2m"]
+noise_type = 3
 seed = 283852935
+frequency = 0.0088
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_82gla"]
 seed = 116765916
+frequency = 0.0067
 
 [sub_resource type="Resource" id="Resource_wm7lk"]
 script = ExtResource("3_owk2m")
@@ -70,8 +73,8 @@ material_override = SubResource("ShaderMaterial_dndda")
 script = ExtResource("1_06aa3")
 world_seed = 655415144
 resolution = 256
+generate_collision = null
 noise = SubResource("FastNoiseLite_owk2m")
-height = 16.0
 island_radii = Vector2(0.7, 0.7)
 shore_width = 0.5
 shore_irregularity = 0.49

@@ -1,7 +1,7 @@
 @tool
 extends MeshInstance3D
 
-const size := 256.0
+const size := 1024.0
 
 ## Independent random streams, all derived from world_seed.
 ## Append new ones at the end so existing worlds don't change.
@@ -10,6 +10,7 @@ enum Stream {BASE, SHORE, EDGE, DETAIL, FOCUS}
 var _dirty := false
 var _focus_positions := PackedVector2Array()
 var _focus_radii := PackedFloat32Array()
+var _collision_shape: CollisionShape3D
 
 @export_tool_button("Rebuild") var rebuild_button := update_mesh
 @export_tool_button("Roll new seed") var roll_button := roll_new_seed
@@ -27,6 +28,9 @@ var _focus_radii := PackedFloat32Array()
 	set(new_resolution):
 		resolution = new_resolution
 		queue_rebuild()
+
+## Builds a heightfield collider at runtime (never in the editor, never saved into the scene).
+@export var generate_collision := true
 
 @export_group("Base terrain")
 @export var noise: FastNoiseLite:
@@ -341,8 +345,43 @@ func update_mesh() -> void:
 	var array_mesh := ArrayMesh.new()
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	mesh = array_mesh
+	_build_collision()
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
+
+# --- Collision ----------------------------------------------------------------
+
+func _ensure_collision_body() -> void:
+	if _collision_shape:
+		return
+	var body := StaticBody3D.new()
+	body.name = "TerrainCollision"
+	_collision_shape = CollisionShape3D.new()
+	body.add_child(_collision_shape)
+	# No owner is set on purpose, so this never gets serialised into the .tscn.
+	add_child(body)
+
+
+func _build_collision() -> void:
+	if Engine.is_editor_hint() or not generate_collision:
+		return
+	_ensure_collision_body()
+
+	# 1 m grid spacing, independent of the render mesh resolution.
+	var samples := int(size) + 1
+	var half := size * 0.5
+	var data := PackedFloat32Array()
+	data.resize(samples * samples)
+	for zi in samples:
+		for xi in samples:
+			data[zi * samples + xi] = get_height(xi - half, zi - half)
+
+	var shape := HeightMapShape3D.new()
+	shape.map_width = samples
+	shape.map_depth = samples
+	shape.map_data = data
+	_collision_shape.shape = shape
+
 
 func queue_rebuild() -> void:
 	_dirty = true

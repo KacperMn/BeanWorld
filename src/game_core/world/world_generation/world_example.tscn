@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://rxs8vwtjuarj"]
 
 [ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/mesh_generation/terrain.tscn" id="1_xjgmd"]
+[ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/entities/characters/player/player.tscn" id="2_fls1g"]
+[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="3_noemc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j6m18"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -15,6 +17,11 @@ sky = SubResource("Sky_xjgmd")
 tonemap_mode = 2
 glow_enabled = true
 
+[sub_resource type="Resource" id="Resource_fls1g"]
+resource_local_to_scene = true
+script = ExtResource("3_noemc")
+metadata/_custom_type_script = "uid://bqwujd4cjcmh5"
+
 [node name="world_example" type="Node3D" unique_id=1497900705]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1984216237]
@@ -26,3 +33,8 @@ directional_shadow_max_distance = 1.0
 environment = SubResource("Environment_m1pcu")
 
 [node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_xjgmd")]
+generate_collision = true
+
+[node name="Player" parent="." unique_id=558103743 instance=ExtResource("2_fls1g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39956284, 25.36684, 0.04201284)
+stats_component = SubResource("Resource_fls1g")
