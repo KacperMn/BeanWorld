@@ -8,24 +8,27 @@ render_mode specular_disabled;
 // Per blade (MultiMesh custom data, written by GrassScatter):
 //   r = magic forest weight, g = frostlands weight, b = plate hue,
 //   a = rank 0..1 (random order), used to thin blades out with distance.
-// The terrain colour uniforms come from the include and are copied over by terrain.gd.
+// The terrain colour uniforms come from the include and are copied over by TerrainGrass.
 // Lit with Godot's default model and an upward normal, like flat ground, so roots blend in.
 
-#include "../terrain_color.gdshaderinc"
+#include "../shading/terrain_color.gdshaderinc"
 
 uniform bool billboard = true;
 
-// Blades shrink away between these distances from grass_center (set by terrain.gd to the
+// Blades shrink away between these distances from grass_center (set by TerrainGrass to the
 // focus and the grass radius), so the edge of the grass doesn't show as a line.
 uniform vec3 grass_center;
 uniform float fade_start = 30.0;
 uniform float fade_end = 48.0;
 
-// Distance thinning, set by terrain.gd from GrassScatter. Must match GrassScatter.density_at():
-// full density up to full_density_radius, then down to far_density at fade_end. terrain.gd
-// draws only the blades kept here, so thinned blades cost nothing. The rest grow wider.
+// Distance thinning, set by TerrainGrass from GrassScatter. Must match GrassScatter.density_at():
+// full density up to full_density_radius, then (dist / full_density_radius) ^ density_exponent,
+// which falls by GrassScatter.density_falloff per doubling of the distance, never below
+// far_density. TerrainGrass draws only the blades kept here, so thinned blades cost nothing.
+// The rest grow wider, up to far_widen at far_density.
 uniform float full_density_radius = 16.0;
-uniform float far_density = 0.3;
+uniform float density_exponent = -1.0;
+uniform float far_density = 0.05;
 uniform float far_widen = 0.6;
 
 uniform sampler2D shape_texture;
@@ -76,10 +79,11 @@ void vertex() {
 	vec4 blade = INSTANCE_CUSTOM;
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	float dist = distance(foot.xz, grass_center.xz);
-	float lod = smoothstep(full_density_radius, fade_end, dist);
+	float density = dist <= full_density_radius ? 1.0
+			: max(far_density, pow(dist / full_density_radius, density_exponent));
 	float fade = 1.0 - smoothstep(fade_start, fade_end, dist);
 
-	if (blade.a >= mix(1.0, far_density, lod) || fade <= 0.0) {
+	if (blade.a >= density || fade <= 0.0) {
 		// Thinned out or past the edge: collapse to a point so nothing is rasterised.
 		VERTEX = vec3(0.0);
 		ground = vec3(0.0);
@@ -95,7 +99,7 @@ void vertex() {
 		int tile = INSTANCE_ID % 4;
 		atlas_offset = vec2(float(tile % 2), float(tile / 2)) * 0.5;
 
-		VERTEX.x *= 1.0 + far_widen * lod;
+		VERTEX.x *= 1.0 + far_widen * (1.0 - density) / max(1.0 - far_density, 0.001);
 		VERTEX *= fade;
 
 		// One wind sample per blade (at its foot), so the blade bends as a whole.

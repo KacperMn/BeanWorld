@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://fsvli7vyqx21"]
 
-[ext_resource type="Shader" uid="uid://tnx161cfor4t" path="res://src/game_core/world/world_generation/terrain/terrain.gdshader" id="1_ktme4"]
+[ext_resource type="Shader" uid="uid://tnx161cfor4t" path="res://src/game_core/world/world_generation/terrain/shading/terrain.gdshader" id="1_ktme4"]
 
 [sub_resource type="Gradient" id="Gradient_dndda"]
 offsets = PackedFloat32Array(0.040642723, 0.45652175, 0.9102079)
@@ -29,6 +29,8 @@ shader_parameter/height = 144.60000000000002
 shader_parameter/color_gradient = SubResource("GradientTexture1D_dndda")
 shader_parameter/forest_gradient = SubResource("GradientTexture1D_vwp6g")
 shader_parameter/frost_gradient = SubResource("GradientTexture1D_52q67")
+shader_parameter/plate_tint = 0.35
+shader_parameter/plate_saturation = 0.6
 shader_parameter/sea_level = 0.0
 shader_parameter/sand_height = 0.3
 shader_parameter/sand_softness = 1.5
@@ -41,5 +43,3 @@ shader_parameter/water_strength = 0.8610000408975
 shader_parameter/rock_color = Color(0.35, 0.33, 0.32, 1)
 shader_parameter/rock_slope_min = 0.3
 shader_parameter/rock_slope_max = 0.55
-shader_parameter/plate_tint = 0.35
-shader_parameter/plate_saturation = 0.6

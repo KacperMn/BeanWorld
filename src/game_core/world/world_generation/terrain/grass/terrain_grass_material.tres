@@ -34,6 +34,7 @@ shader_parameter/grass_center = Vector3(0, 0, 0)
 shader_parameter/fade_start = 30.0
 shader_parameter/fade_end = 48.0
 shader_parameter/full_density_radius = 16.0
+shader_parameter/density_exponent = -1.0
 shader_parameter/far_density = 0.3
 shader_parameter/far_widen = 0.6
 shader_parameter/shape_texture = ExtResource("3_shape")

@@ -11,17 +11,17 @@ enum Stream {BASE, SHORE, EDGE, DETAIL, FOCUS, RANGE, RANGE_NOISE, PLATES, PLATE
 # --- Seeds & noise ----------------------------------------------------------------
 
 static func sub_seed(world_seed: int, stream: Stream) -> int:
-	var rng := RandomNumberGenerator.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = world_seed
-	var value := 0
-	for i in int(stream) + 1:
+	var value: int = 0
+	for i: int in int(stream) + 1:
 		value = rng.randi()
 	return value & 0x7fffffff
 
 
 ## Few octaves and a low gain keep the surface smooth.
 static func make_noise(wavelength: float, octaves: int, gain: float) -> FastNoiseLite:
-	var n := FastNoiseLite.new()
+	var n: FastNoiseLite = FastNoiseLite.new()
 	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	n.fractal_type = FastNoiseLite.FRACTAL_FBM
 	n.fractal_octaves = octaves
@@ -37,7 +37,7 @@ static func seed_noise(n: FastNoiseLite, new_seed: int) -> void:
 
 
 static func set_wavelength(n: FastNoiseLite, wavelength: float) -> void:
-	var f := 1.0 / maxf(wavelength, 1.0)
+	var f: float = 1.0 / maxf(wavelength, 1.0)
 	if n and not is_equal_approx(n.frequency, f):
 		n.frequency = f
 
@@ -64,3 +64,10 @@ static func rewatch(old: Resource, new: Resource, on_changed: Callable) -> Resou
 	unwatch(old, on_changed)
 	watch(new, on_changed)
 	return new
+
+
+## Distance from `point` to the square with corner `origin` and side `size` (0 inside).
+static func rect_distance(point: Vector2, origin: Vector2, size: float) -> float:
+	var dx: float = maxf(0.0, maxf(origin.x - point.x, point.x - origin.x - size))
+	var dz: float = maxf(0.0, maxf(origin.y - point.y, point.y - origin.y - size))
+	return Vector2(dx, dz).length()

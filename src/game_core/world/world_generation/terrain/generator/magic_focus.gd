@@ -13,7 +13,7 @@ enum Biome { MAGIC_FOREST, FROSTLANDS }
 		emit_changed()
 
 ## How strongly the biome shows across its plate (1 = fully).
-@export_range(0.0, 1.0, 0.05) var strength := 1.0:
+@export_range(0.0, 1.0, 0.05) var strength: float = 1.0:
 	set(v):
 		strength = v
 		emit_changed()

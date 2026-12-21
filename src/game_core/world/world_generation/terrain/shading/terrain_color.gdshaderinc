@@ -1,7 +1,7 @@
 // Ground colour shared by the terrain and the grass shaders, so grass matches the ground under it.
-// terrain.gd copies these uniforms from the terrain material onto the grass material.
+// TerrainGrass copies these uniforms from the terrain material onto the grass material.
 
-// Pushed in from terrain.gd: the tallest possible point above sea level (y = 0).
+// Pushed in from terrain.gd (Terrain.rebuild()): the tallest possible point above sea level (y = 0).
 // Gradient position 0 = waterline, 1 = highest possible peak. Anything underwater clamps to 0.
 uniform float height = 32.0;
 
