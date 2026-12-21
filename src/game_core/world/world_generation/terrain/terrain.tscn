@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://bhmtdxe72rm38"]
+
+[ext_resource type="Material" uid="uid://fsvli7vyqx21" path="res://src/game_core/world/world_generation/shader_material.tres" id="1_qunf8"]
+[ext_resource type="Script" uid="uid://b3ialfa2hggw3" path="res://src/game_core/world/world_generation/terrain/terrain.gd" id="2_e1ypy"]
+[ext_resource type="FastNoiseLite" uid="uid://dd2ro4fih5m3o" path="res://src/game_core/world/world_generation/terrain/generation/noise/detail_noise.tres" id="3_qunf8"]
+[ext_resource type="Script" uid="uid://c3v85d2pto72" path="res://src/game_core/world/world_generation/terrain/magic_focus.gd" id="5_4wcia"]
+[ext_resource type="Script" uid="uid://dm3liwntjnjaq" path="res://src/game_core/world/world_generation/terrain/generation/biome_map.gd" id="6_qunf8"]
+[ext_resource type="Script" uid="uid://dpa0qhw1eghjx" path="res://src/game_core/world/world_generation/terrain/generation/island_shape.gd" id="7_e1ypy"]
+[ext_resource type="FastNoiseLite" uid="uid://dsm5oeudxe3kn" path="res://src/game_core/world/world_generation/terrain/generation/noise/shore_noise.tres" id="8_gjira"]
+[ext_resource type="FastNoiseLite" uid="uid://b58wnevkegyg8" path="res://src/game_core/world/world_generation/terrain/generation/noise/mountain_range_noise.tres" id="9_84rto"]
+[ext_resource type="Script" uid="uid://c1b24kncfkwr2" path="res://src/game_core/world/world_generation/terrain/generation/mountain_range.gd" id="10_gjira"]
+[ext_resource type="FastNoiseLite" uid="uid://56yl350g26oe" path="res://src/game_core/world/world_generation/terrain/generation/noise/base_terrain_noise.tres" id="11_4wcia"]
+[ext_resource type="Script" uid="uid://5g2tcqocjsge" path="res://src/game_core/world/world_generation/terrain/generation/terrain_generator.gd" id="12_84rto"]
+[ext_resource type="Script" uid="uid://cgupi3ew1lvb" path="res://src/game_core/world/world_generation/terrain/generation/plate_map.gd" id="12_gjira"]
+[ext_resource type="Material" uid="uid://crjvxqpwi2owo" path="res://src/game_core/world/world_generation/terrain/grass/terrain_grass_material.tres" id="13_e1ypy"]
+[ext_resource type="Script" uid="uid://ugvjck1qrv8u" path="res://src/game_core/world/world_generation/terrain/generation/grass_scatter.gd" id="14_grass"]
+
+[sub_resource type="Resource" id="Resource_qunf8"]
+script = ExtResource("5_4wcia")
+metadata/_custom_type_script = "uid://c3v85d2pto72"
+
+[sub_resource type="Resource" id="Resource_e1ypy"]
+script = ExtResource("5_4wcia")
+biome = 1
+metadata/_custom_type_script = "uid://c3v85d2pto72"
+
+[sub_resource type="Resource" id="Resource_rdn5k"]
+script = ExtResource("6_qunf8")
+foci = Array[ExtResource("5_4wcia")]([SubResource("Resource_qunf8"), SubResource("Resource_e1ypy")])
+detail_noise = ExtResource("3_qunf8")
+
+[sub_resource type="Resource" id="Resource_tam24"]
+script = ExtResource("7_e1ypy")
+radii = Vector2(0.8, 0.75)
+shore_width = 0.05
+waterline = 0.95
+shore_irregularity = 0.43
+shore_noise = ExtResource("8_gjira")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_84rto"]
+seed = 558550656
+frequency = 0.002
+fractal_octaves = 4
+
+[sub_resource type="Resource" id="Resource_r5wl2"]
+script = ExtResource("10_gjira")
+noise = ExtResource("9_84rto")
+gap_noise = SubResource("FastNoiseLite_84rto")
+height = 110.0
+width = 100.0
+peak_sharpness = 0.65
+edge_wobble = 0.15
+gaps = 0.3
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4wcia"]
+seed = 856568460
+frequency = 0.002
+fractal_octaves = 2
+
+[sub_resource type="Resource" id="Resource_vm2ou"]
+script = ExtResource("12_gjira")
+plates_per_side = 6
+warp_noise = SubResource("FastNoiseLite_4wcia")
+
+[sub_resource type="Resource" id="Resource_3roic"]
+script = ExtResource("12_84rto")
+world_seed = 476338633
+size = 4096.0
+noise = ExtResource("11_4wcia")
+height = 26.0
+base_wavelength = 1310.0
+island = SubResource("Resource_tam24")
+plates = SubResource("Resource_vm2ou")
+mountains = SubResource("Resource_r5wl2")
+biomes = SubResource("Resource_rdn5k")
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("14_grass")
+material = ExtResource("13_e1ypy")
+radius = 220.0
+cell_size = 32.0
+blade_size = 1.2
+min_scale = 0.4
+max_scale = 1.4
+full_density_radius = null
+far_density = null
+far_widen = null
+
+[node name="Terrain" type="MeshInstance3D" unique_id=1370598278]
+material_override = ExtResource("1_qunf8")
+script = ExtResource("2_e1ypy")
+generator = SubResource("Resource_3roic")
+material = ExtResource("1_qunf8")
+lod_distances = PackedFloat32Array(320, 640, 1280)
+grass = SubResource("Resource_grass")

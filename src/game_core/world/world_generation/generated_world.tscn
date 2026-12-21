@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://rxs8vwtjuarj"]
 
-[ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/mesh_generation/terrain.tscn" id="1_inytw"]
+[ext_resource type="PackedScene" uid="uid://bhmtdxe72rm38" path="res://src/game_core/world/world_generation/terrain/terrain.tscn" id="1_inytw"]
 [ext_resource type="PackedScene" uid="uid://c1j8jtmg0krv3" path="res://src/game_core/entities/characters/player/player.tscn" id="2_fr5t6"]
-[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="3_skewu"]
+[ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="2_inytw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j6m18"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -14,13 +14,15 @@ sky_material = SubResource("ProceduralSkyMaterial_j6m18")
 [sub_resource type="Environment" id="Environment_m1pcu"]
 background_mode = 2
 sky = SubResource("Sky_xjgmd")
+ambient_light_source = 3
 tonemap_mode = 2
 glow_enabled = true
 
 [sub_resource type="Resource" id="Resource_inytw"]
 resource_local_to_scene = true
-script = ExtResource("3_skewu")
-base_jump_force = 8.0
+script = ExtResource("2_inytw")
+base_movement_speed = 20.0
+base_jump_force = 10.0
 metadata/_custom_type_script = "uid://bqwujd4cjcmh5"
 
 [node name="generated_world" type="Node3D" unique_id=1497900705]
@@ -35,9 +37,7 @@ directional_shadow_max_distance = 108.1
 environment = SubResource("Environment_m1pcu")
 
 [node name="Player" parent="." unique_id=558103743 instance=ExtResource("2_fr5t6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.38835, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1117.118, 148.10448, 0)
 stats_component = SubResource("Resource_inytw")
 
 [node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_inytw")]
-generate_collision = true
-collision_spacing = 2.0

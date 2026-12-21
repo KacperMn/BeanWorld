@@ -10,7 +10,9 @@ uniform sampler2D forest_gradient : source_color; // magic forest (vertex COLOR.
 uniform sampler2D frost_gradient : source_color;  // frostlands (vertex COLOR.g)
 group_uniforms;
 
-uniform sampler2D normal_map;
+// hint_normal: with no texture assigned the surface stays flat (a plain white default would
+// turn every normal sideways and light flat ground like a wall).
+uniform sampler2D normal_map : hint_normal;
 
 group_uniforms shore;
 uniform float sea_level = 0.0;
@@ -33,12 +35,25 @@ uniform float rock_slope_min = 0.3;  // 1 - normal.y where rock starts showing
 uniform float rock_slope_max = 0.55; // ...and where it's fully rock
 group_uniforms;
 
+group_uniforms plates;
+// Tectonic plates (they mark the biome areas). UV2.x = plate hue.
+uniform float plate_tint : hint_range(0.0, 1.0) = 0.35;
+uniform float plate_saturation : hint_range(0.0, 1.0) = 0.6;
+group_uniforms;
+
 varying float local_y;
 varying float slope;
+varying float plate_hue;
 
 void vertex() {
 	local_y = VERTEX.y;
 	slope = 1.0 - NORMAL.y;
+	plate_hue = UV2.x;
+}
+
+vec3 hue_to_rgb(float h) {
+	vec3 k = abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0;
+	return clamp(k, 0.0, 1.0);
 }
 
 void fragment() {
@@ -52,6 +67,12 @@ void fragment() {
 	vec3 albedo = base;
 	albedo = mix(albedo, forest, COLOR.r);
 	albedo = mix(albedo, frost, COLOR.g);
+
+	// Plates: tint the gradient with each plate's hue (brightness kept).
+	vec3 plate_color = mix(vec3(1.0), hue_to_rgb(plate_hue), plate_saturation);
+	float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+	vec3 tinted = plate_color * luma / max(dot(plate_color, vec3(0.299, 0.587, 0.114)), 0.001);
+	albedo = mix(albedo, tinted, plate_tint);
 
 	// Cliffs first, so sand never ends up on steep faces.
 	float rock = smoothstep(rock_slope_min, rock_slope_max, slope);

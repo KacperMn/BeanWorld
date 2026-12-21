@@ -1,0 +1,130 @@
+shader_type spatial;
+// Opaque with discard (alpha-tested), not alpha-blended: blended grass goes through the
+// transparent pipeline (extra depth pass, blending, full overdraw), which is very costly.
+// specular_disabled: grass shows no highlights anyway, and it saves per-pixel light work.
+render_mode specular_disabled;
+// Grass blades coloured like the ground they stand on. Based on BinbunGrass's grass shader
+// (shape atlas, wind, dithered alpha); its palette lookup is replaced by the terrain's colour.
+// Per blade (MultiMesh custom data, written by GrassScatter):
+//   r = magic forest weight, g = frostlands weight, b = plate hue,
+//   a = rank 0..1 (random order), used to thin blades out with distance.
+// The terrain colour uniforms come from the include and are copied over by terrain.gd.
+// Lit with Godot's default model and an upward normal, like flat ground, so roots blend in.
+
+#include "../terrain_color.gdshaderinc"
+
+uniform bool billboard = true;
+
+// Blades shrink away between these distances from grass_center (set by terrain.gd to the
+// focus and the grass radius), so the edge of the grass doesn't show as a line.
+uniform vec3 grass_center;
+uniform float fade_start = 30.0;
+uniform float fade_end = 48.0;
+
+// Distance thinning, set by terrain.gd from GrassScatter. Must match GrassScatter.density_at():
+// full density up to full_density_radius, then down to far_density at fade_end. terrain.gd
+// draws only the blades kept here, so thinned blades cost nothing. The rest grow wider.
+uniform float full_density_radius = 16.0;
+uniform float far_density = 0.3;
+uniform float far_widen = 0.6;
+
+uniform sampler2D shape_texture;
+uniform sampler2D shape_atlas;
+uniform bool use_atlas = true;
+
+group_uniforms Colors;
+// Colour at the root (1 = exactly the ground) and at the tip.
+uniform float root_brightness : hint_range(0.0, 2.0, 0.01) = 0.9;
+uniform float tip_brightness : hint_range(0.0, 2.0, 0.01) = 1.25;
+// Per-blade brightness spread (0.15 = +-15%).
+uniform float blade_variation : hint_range(0.0, 1.0, 0.01) = 0.15;
+// Large patches shifted towards patch_color.
+uniform sampler2D patch_noise : hint_default_black, filter_linear, repeat_enable;
+uniform float patch_scale = 0.02;
+uniform vec3 patch_color : source_color = vec3(0.75, 0.72, 0.30);
+uniform float patch_strength : hint_range(0.0, 1.0, 0.01) = 0.25;
+
+group_uniforms Wind;
+uniform sampler2D wind_texture;
+uniform vec2 wind_velocity;
+
+group_uniforms Transparency;
+uniform float alpha_cut_start : hint_range(0.0, 1.0, 0.05) = 0.4;
+uniform float alpha_cut_end : hint_range(0.0, 1.0, 0.05) = 0.6;
+// Dithered edges look softer; off gives a hard cut.
+uniform bool dithered_edges = true;
+
+// Constant per blade, so flat: no per-pixel interpolation.
+varying flat vec3 ground;
+varying flat vec2 atlas_offset;
+
+float hash12(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+// 4x4 Bayer threshold from bit operations (no array lookup in the fragment shader).
+float bayer4(vec2 frag) {
+	ivec2 p = ivec2(frag) & ivec2(3);
+	int v = p.x ^ p.y;
+	return float(((v & 1) << 3) | ((p.y & 1) << 2) | (v & 2) | ((p.y & 2) >> 1)) / 16.0;
+}
+
+void vertex() {
+	NORMAL = vec3(0.0, 1.0, 0.0);
+	vec4 blade = INSTANCE_CUSTOM;
+	vec3 foot = MODEL_MATRIX[3].xyz;
+	float dist = distance(foot.xz, grass_center.xz);
+	float lod = smoothstep(full_density_radius, fade_end, dist);
+	float fade = 1.0 - smoothstep(fade_start, fade_end, dist);
+
+	if (blade.a >= mix(1.0, far_density, lod) || fade <= 0.0) {
+		// Thinned out or past the edge: collapse to a point so nothing is rasterised.
+		VERTEX = vec3(0.0);
+		ground = vec3(0.0);
+		atlas_offset = vec2(0.0);
+	} else {
+		// Ground colour at the blade's foot (the instance origin, in the terrain's space).
+		vec3 color = terrain_ground_color(foot.y, blade.r, blade.g, blade.b);
+		float patch = textureLod(patch_noise, foot.xz * patch_scale, 0.0).r;
+		color = mix(color, color * patch_color / max(dot(patch_color, vec3(0.333)), 0.001),
+				patch_strength * smoothstep(0.4, 0.8, patch));
+		ground = color * (1.0 + (hash12(foot.xz) * 2.0 - 1.0) * blade_variation);
+
+		int tile = INSTANCE_ID % 4;
+		atlas_offset = vec2(float(tile % 2), float(tile / 2)) * 0.5;
+
+		VERTEX.x *= 1.0 + far_widen * lod;
+		VERTEX *= fade;
+
+		// One wind sample per blade (at its foot), so the blade bends as a whole.
+		vec3 wind = vec3(0.0);
+		if (wind_velocity != vec2(0.0)) {
+			float n = textureLod(wind_texture, foot.xz * 0.03 - vec2(TIME * 0.01) * wind_velocity, 0.0).r;
+			wind = vec3(n * wind_velocity.x, 0.0, n * wind_velocity.y) * 0.25 * pow(1.0 - UV.y, 2.0);
+		}
+
+		if (billboard) {
+			// Camera-facing, keeping the instance's scale.
+			mat4 billboard_matrix = mat4(
+					MAIN_CAM_INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz),
+					MAIN_CAM_INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz),
+					MAIN_CAM_INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2].xyz),
+					MODEL_MATRIX[3]);
+			MODELVIEW_MATRIX = VIEW_MATRIX * billboard_matrix;
+			VERTEX += (VIEW_MATRIX * vec4(wind, 0.0)).xyz;
+		} else {
+			VERTEX += wind;
+		}
+	}
+}
+
+void fragment() {
+	float shape = use_atlas ? texture(shape_atlas, UV * 0.5 + atlas_offset).r : texture(shape_texture, UV).r;
+	float alpha = clamp((shape - alpha_cut_start) / (alpha_cut_end - alpha_cut_start), 0.0, 1.0);
+	if (alpha < (dithered_edges ? bayer4(FRAGCOORD.xy) + 0.01 : 0.1)) {
+		discard;
+	}
+	ALBEDO = ground * mix(tip_brightness, root_brightness, UV.y);
+}

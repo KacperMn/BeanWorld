@@ -1,0 +1,55 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://crjvxqpwi2owo"]
+
+[ext_resource type="Shader" uid="uid://fdbh3406sjri" path="res://src/game_core/world/world_generation/terrain/grass/terrain_grass.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://dv6g2qxppq3ec" path="res://addons/BinbunGrass/src/texture/basic/grass_basic_atlas.png" id="2_atlas"]
+[ext_resource type="Texture2D" uid="uid://co5sp06yppnpi" path="res://addons/BinbunGrass/src/texture/basic/grass_basic_02.png" id="3_shape"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_patch"]
+seed = 6
+frequency = 0.008
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_patch"]
+noise = SubResource("FastNoiseLite_patch")
+seamless = true
+seamless_blend_skirt = 0.2
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wind"]
+noise_type = 0
+frequency = 0.04
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_wind"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_wind")
+seamless = true
+seamless_blend_skirt = 0.2
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/height = 32.0
+shader_parameter/billboard = true
+shader_parameter/grass_center = Vector3(0, 0, 0)
+shader_parameter/fade_start = 30.0
+shader_parameter/fade_end = 48.0
+shader_parameter/full_density_radius = 16.0
+shader_parameter/far_density = 0.3
+shader_parameter/far_widen = 0.6
+shader_parameter/shape_texture = ExtResource("3_shape")
+shader_parameter/shape_atlas = ExtResource("2_atlas")
+shader_parameter/use_atlas = true
+shader_parameter/plate_tint = 0.35
+shader_parameter/plate_saturation = 0.6
+shader_parameter/root_brightness = 0.9
+shader_parameter/tip_brightness = 1.25
+shader_parameter/blade_variation = 0.15
+shader_parameter/patch_noise = SubResource("NoiseTexture2D_patch")
+shader_parameter/patch_scale = 0.02
+shader_parameter/patch_color = Color(0.75, 0.72, 0.3, 1)
+shader_parameter/patch_strength = 0.25
+shader_parameter/wind_texture = SubResource("NoiseTexture2D_wind")
+shader_parameter/wind_velocity = Vector2(1, 1)
+shader_parameter/alpha_cut_start = 0.4
+shader_parameter/alpha_cut_end = 0.6
+shader_parameter/dithered_edges = true
