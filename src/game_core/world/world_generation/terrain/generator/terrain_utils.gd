@@ -5,7 +5,8 @@ extends RefCounted
 
 ## Independent random streams, all derived from world_seed.
 ## Only append new ones at the end, so existing worlds don't change.
-enum Stream {BASE, SHORE, EDGE, DETAIL, FOCUS, RANGE, RANGE_NOISE, PLATES, PLATE_WARP, MOUNTAIN_GAPS, GRASS}
+enum Stream {BASE, SHORE, EDGE, DETAIL, FOCUS, RANGE, RANGE_NOISE, PLATES, PLATE_WARP, MOUNTAIN_GAPS, GRASS,
+		TREE_GROVES, TREES}
 
 
 # --- Seeds & noise ----------------------------------------------------------------

@@ -15,9 +15,10 @@ func _ready() -> void:
 func load_game(savefile: String) -> void:
 	game_core = GAME_CORE_UID.instantiate()
 	add_child(game_core)
-	game_core.load_game(savefile)
 	game_core.back_to_main.connect(_on_exit_to_main_menu)
 	game_core.exit_game.connect(_on_quit)
+	# The menu's loading screen stays up (drawn over the world) until the world has loaded.
+	await game_core.load_game(savefile)
 	main_menu.close_menu()
 
 func _on_exit_to_main_menu() -> void:

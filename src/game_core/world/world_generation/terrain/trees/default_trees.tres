@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="TreeScatter" format=3 uid="uid://8xjho14c50ay"]
+
+[ext_resource type="Script" uid="uid://dgo22iplf17e1" path="res://src/game_core/world/world_generation/terrain/trees/tree_scatter.gd" id="1_tree_scatter"]
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/terrain/trees/tree_species.gd" id="2_tree_species"]
+[ext_resource type="Material" uid="uid://dlnmrhfjixygp" path="res://src/game_core/world/world_generation/terrain/trees/tree_material.tres" id="3_tree_material"]
+[ext_resource type="Material" uid="uid://bqbxivvr5owlt" path="res://src/game_core/world/world_generation/terrain/trees/tree_impostor_material.tres" id="4_tree_impostor_material"]
+[ext_resource type="PackedScene" uid="uid://cer48jq3hou7d" path="res://src/game_core/entities/tree/tree_entity.tscn" id="5_tree_entity"]
+[ext_resource type="PackedScene" uid="uid://lbex3ebpyyru" path="res://addons/stylized_trees/Models/STOak1.fbx" id="6_stoak1"]
+[ext_resource type="PackedScene" uid="uid://dq5gcri1ag2cx" path="res://addons/stylized_trees/Models/STOak2.fbx" id="7_stoak2"]
+[ext_resource type="PackedScene" uid="uid://buvbsoow0yll2" path="res://addons/stylized_trees/Models/STOak3.fbx" id="8_stoak3"]
+[ext_resource type="PackedScene" uid="uid://bprag847u8frq" path="res://addons/stylized_trees/Models/STOak4.fbx" id="9_stoak4"]
+[ext_resource type="Texture2D" uid="uid://cu13o8dfx7nsd" path="res://addons/stylized_trees/Textures/STOakLeafTexture.png" id="10_stoakleaftexture"]
+[ext_resource type="Texture2D" uid="uid://b1mm36xmyx3w4" path="res://addons/stylized_trees/Textures/STOakTrunkTexture.png" id="11_stoaktrunktexture"]
+[ext_resource type="PackedScene" uid="uid://bjt2lcnult8s" path="res://addons/stylized_trees/Models/STColumnar1.fbx" id="12_stcolumnar1"]
+[ext_resource type="PackedScene" uid="uid://b7ewitdb1pm2v" path="res://addons/stylized_trees/Models/STColumnar2.fbx" id="13_stcolumnar2"]
+[ext_resource type="PackedScene" uid="uid://dna8pepquwm2l" path="res://addons/stylized_trees/Models/STColumnar3.fbx" id="14_stcolumnar3"]
+[ext_resource type="PackedScene" uid="uid://d3ebcj4624lqj" path="res://addons/stylized_trees/Models/STColumnar4.fbx" id="15_stcolumnar4"]
+[ext_resource type="Texture2D" uid="uid://cpew7dv341v7s" path="res://addons/stylized_trees/Textures/STLeafTexture2.png" id="16_stleaftexture2"]
+[ext_resource type="Texture2D" uid="uid://dfejg5uq5v5ki" path="res://addons/stylized_trees/Textures/STColumnarTrunkTexture.png" id="17_stcolumnartrunktexture"]
+[ext_resource type="PackedScene" uid="uid://dbq1u17324qgb" path="res://addons/stylized_trees/Models/STWillow1.fbx" id="18_stwillow1"]
+[ext_resource type="PackedScene" uid="uid://0doe0j4umcqr" path="res://addons/stylized_trees/Models/STWillow2.fbx" id="19_stwillow2"]
+[ext_resource type="PackedScene" uid="uid://bbv5hjjqwtfln" path="res://addons/stylized_trees/Models/STWillow3.fbx" id="20_stwillow3"]
+[ext_resource type="Texture2D" uid="uid://boq5rq0u0e3mw" path="res://addons/stylized_trees/Textures/STWillowLeafTexture.png" id="21_stwillowleaftexture"]
+[ext_resource type="Texture2D" uid="uid://dpbvqppx5jhlb" path="res://addons/stylized_trees/Textures/STWillowTrunkTexture.png" id="22_stwillowtrunktexture"]
+[ext_resource type="PackedScene" uid="uid://14k7eya6b7ga" path="res://addons/stylized_trees/Models/STSwiggly1.fbx" id="23_stswiggly1"]
+[ext_resource type="PackedScene" uid="uid://d02lselbukia1" path="res://addons/stylized_trees/Models/STSwiggly2.fbx" id="24_stswiggly2"]
+[ext_resource type="PackedScene" uid="uid://duadaxm32h21p" path="res://addons/stylized_trees/Models/STSwiggly3.fbx" id="25_stswiggly3"]
+[ext_resource type="PackedScene" uid="uid://d2j4ln584l4gv" path="res://addons/stylized_trees/Models/STSwiggly4.fbx" id="26_stswiggly4"]
+[ext_resource type="Texture2D" uid="uid://jpkvkkaegfhx" path="res://addons/stylized_trees/Textures/STLeafTexture1.png" id="27_stleaftexture1"]
+[ext_resource type="Texture2D" uid="uid://bxvlkksgnuhpi" path="res://addons/stylized_trees/Textures/STSwigglyTrunkTexture.png" id="28_stswigglytrunktexture"]
+[ext_resource type="PackedScene" uid="uid://ch2s5rx2nf7sl" path="res://addons/stylized_trees/Models/STPine1.fbx" id="29_stpine1"]
+[ext_resource type="PackedScene" uid="uid://bsg3k6e65twno" path="res://addons/stylized_trees/Models/STPine2.fbx" id="30_stpine2"]
+[ext_resource type="PackedScene" uid="uid://e2jhgmqu3bc0" path="res://addons/stylized_trees/Models/STPine3.fbx" id="31_stpine3"]
+[ext_resource type="PackedScene" uid="uid://bsbcjk443g1ol" path="res://addons/stylized_trees/Models/STPine4.fbx" id="32_stpine4"]
+[ext_resource type="Texture2D" uid="uid://c7lngr6nmuiqq" path="res://addons/stylized_trees/Textures/STPineLeafTexture.png" id="33_stpineleaftexture"]
+[ext_resource type="Texture2D" uid="uid://dk0pl1j8rqv1p" path="res://addons/stylized_trees/Textures/STPineTrunkTexture.png" id="34_stpinetrunktexture"]
+[ext_resource type="PackedScene" uid="uid://b875rcdpqrb0b" path="res://addons/stylized_trees/Models/STPine5.fbx" id="35_stpine5"]
+[ext_resource type="PackedScene" uid="uid://bcdmtubhxspj2" path="res://addons/stylized_trees/Models/STOak5.fbx" id="36_stoak5"]
+[ext_resource type="PackedScene" uid="uid://cmh3ijka1xklj" path="res://addons/stylized_trees/Models/STColumnar5.fbx" id="37_stcolumnar5"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_70c7n"]
+
+[sub_resource type="Resource" id="Species_0"]
+resource_name = "Oak"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("6_stoak1"), ExtResource("7_stoak2"), ExtResource("8_stoak3"), ExtResource("9_stoak4")])
+leaf_texture = ExtResource("10_stoakleaftexture")
+trunk_texture = ExtResource("11_stoaktrunktexture")
+max_scale = 2.0
+forest_weight = 0.25
+
+[sub_resource type="Resource" id="Species_1"]
+resource_name = "Columnar"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("12_stcolumnar1"), ExtResource("13_stcolumnar2"), ExtResource("14_stcolumnar3"), ExtResource("15_stcolumnar4")])
+leaf_texture = ExtResource("16_stleaftexture2")
+trunk_texture = ExtResource("17_stcolumnartrunktexture")
+min_scale = 1.2000000000000002
+max_scale = 2.0
+plains_weight = 0.6
+frost_weight = 0.15
+
+[sub_resource type="Resource" id="Species_2"]
+resource_name = "Willow"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("18_stwillow1"), ExtResource("19_stwillow2"), ExtResource("20_stwillow3")])
+leaf_texture = ExtResource("21_stwillowleaftexture")
+trunk_texture = ExtResource("22_stwillowtrunktexture")
+min_scale = 1.0
+max_scale = 2.5
+plains_weight = 1.5
+max_height = 9.0
+
+[sub_resource type="Resource" id="Species_3"]
+resource_name = "Swiggly"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("23_stswiggly1"), ExtResource("24_stswiggly2"), ExtResource("25_stswiggly3"), ExtResource("26_stswiggly4")])
+leaf_texture = ExtResource("27_stleaftexture1")
+trunk_texture = ExtResource("28_stswigglytrunktexture")
+size = 2.0
+min_scale = 1.0
+max_scale = 2.0
+plains_weight = 0.0
+forest_weight = 1.0
+
+[sub_resource type="Resource" id="Species_4"]
+resource_name = "Pine"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("29_stpine1"), ExtResource("30_stpine2"), ExtResource("31_stpine3"), ExtResource("32_stpine4")])
+leaf_texture = ExtResource("33_stpineleaftexture")
+trunk_texture = ExtResource("34_stpinetrunktexture")
+size = 1.1
+min_scale = 1.0
+max_scale = 2.5
+plains_weight = 0.12
+frost_weight = 1.0
+
+[sub_resource type="Resource" id="Species_5"]
+resource_name = "Dead pine"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("35_stpine5")])
+trunk_texture = ExtResource("34_stpinetrunktexture")
+min_scale = 1.1
+max_scale = 2.0
+plains_weight = 0.0
+frost_weight = 0.12
+
+[sub_resource type="Resource" id="Species_6"]
+resource_name = "Dead tree"
+script = ExtResource("2_tree_species")
+models = Array[PackedScene]([ExtResource("36_stoak5"), ExtResource("37_stcolumnar5")])
+trunk_texture = ExtResource("11_stoaktrunktexture")
+min_scale = 1.2000000000000002
+max_scale = 1.5
+plains_weight = 0.03
+forest_weight = 0.06
+frost_weight = 0.05
+
+[resource]
+script = ExtResource("1_tree_scatter")
+species = Array[ExtResource("2_tree_species")]([SubResource("Species_0"), SubResource("Species_1"), SubResource("Species_2"), SubResource("Species_3"), SubResource("Species_4"), SubResource("Species_5"), SubResource("Species_6")])
+material = ExtResource("3_tree_material")
+impostor_material = ExtResource("4_tree_impostor_material")
+spacing = 8.0
+grove_contrast = 1.0
+grove_noise = SubResource("FastNoiseLite_70c7n")
+entity_scene = ExtResource("5_tree_entity")

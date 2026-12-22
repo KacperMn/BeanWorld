@@ -202,10 +202,12 @@ const STRIDE: int = 16
 
 ## One cell's blades, as a MultiMesh buffer (see STRIDE; positions relative to `cell_origin`).
 ## `heights`, `colors` and `plate_hues` are a tile's vertex grids (side x side, row-major),
-## `tile_corner` the world position of vertex (0, 0). Returns [buffer, count, min y, max y].
+## `tile_corner` the world position of vertex (0, 0). `clearings` holds circles kept free of
+## grass (x, z, radius; see TerrainTrees.clearings()). Returns [buffer, count, min y, max y].
 func scatter(cell_origin: Vector2, size: float, heights: PackedFloat32Array,
 		colors: PackedColorArray, plate_hues: PackedFloat32Array, tile_corner: Vector2,
-		side: int, spacing: float, rng_seed: int) -> Array:
+		side: int, spacing: float, rng_seed: int,
+		clearings: PackedFloat32Array = PackedFloat32Array()) -> Array:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	var candidates: int = roundi(density * size * size)
@@ -225,6 +227,17 @@ func scatter(cell_origin: Vector2, size: float, heights: PackedFloat32Array,
 		var keep: float = rng.randf()
 		var angle: float = rng.randf() * TAU
 		var scale: float = rng.randf_range(min_scale, max_scale) * _mesh_scale
+
+		# Tree trunks.
+		var cleared: bool = false
+		for c: int in range(0, clearings.size(), 3):
+			var cx: float = x - clearings[c]
+			var cz: float = z - clearings[c + 1]
+			if cx * cx + cz * cz < clearings[c + 2] * clearings[c + 2]:
+				cleared = true
+				break
+		if cleared:
+			continue
 
 		# Locate the mesh triangle under the point (each quad is split along b-c, see
 		# TerrainTileBuilder._build_indices) and interpolate on it, so the foot sits on the

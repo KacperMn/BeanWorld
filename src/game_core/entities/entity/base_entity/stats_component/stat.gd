@@ -4,7 +4,6 @@ class_name Stat extends Resource
     set(value):
         base_value = value
         current_value += value
-        print(current_value)
 var bonus_value: float = 0.0:
     set(value):
         bonus_value = value

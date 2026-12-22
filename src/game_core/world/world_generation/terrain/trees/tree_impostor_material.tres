@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bqbxivvr5owlt"]
+
+[ext_resource type="Shader" uid="uid://ci40rjmlqj5rr" path="res://src/game_core/world/world_generation/terrain/trees/tree_impostor.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/height = 32.0
+shader_parameter/patch_colors = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/rock_colors = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/sand_colors = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/bark_tints = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/lod_center = Vector3(0, 0, 0)
+shader_parameter/lod_distance = 180.0
+shader_parameter/lod_fade = 30.0
+shader_parameter/baked = false
+shader_parameter/frames = 8
+shader_parameter/rows = 1
+shader_parameter/max_distance = 6000.0
+shader_parameter/alpha_cut = 0.5
+shader_parameter/leaf_backlight = 0.6
+shader_parameter/patch_size = 90.0
+shader_parameter/patch_strength = 0.5
+shader_parameter/patch_start = 0.45
+shader_parameter/patch_end = 0.75
+shader_parameter/crown_bottom = 0.5
+shader_parameter/crown_top = 1.2
+shader_parameter/bark_tint = Color(1, 1, 1, 1)
+shader_parameter/bark_brightness = 1.0
+shader_parameter/bark_saturation = 1.0

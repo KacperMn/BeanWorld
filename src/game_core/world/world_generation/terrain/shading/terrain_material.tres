@@ -2,44 +2,91 @@
 
 [ext_resource type="Shader" uid="uid://tnx161cfor4t" path="res://src/game_core/world/world_generation/terrain/shading/terrain.gdshader" id="1_ktme4"]
 
-[sub_resource type="Gradient" id="Gradient_dndda"]
-offsets = PackedFloat32Array(0.040642723, 0.45652175, 0.9102079)
-colors = PackedColorArray(0.21196198, 0.38567996, 0.1750035, 1, 0.46666667, 0.654902, 0.20784314, 1, 0.6757843, 0.72603416, 0.18132102, 1)
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+seed = 3
+frequency = 0.03
+fractal_octaves = 4
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_dndda"]
-gradient = SubResource("Gradient_dndda")
-width = 512
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_detail")
+seamless = true
+seamless_blend_skirt = 0.2
 
-[sub_resource type="Gradient" id="Gradient_owk2m"]
-colors = PackedColorArray(0, 0.3529412, 0.32156864, 1, 0, 0.3529412, 0.13725491, 1)
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_bump"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_detail")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.2
+bump_strength = 6.0
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_vwp6g"]
-gradient = SubResource("Gradient_owk2m")
+[sub_resource type="Gradient" id="Gradient_forest"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.3, 0.44, 0.14, 1, 0.46, 0.55, 0.16, 1, 0.56, 0.5, 0.24, 1)
 
-[sub_resource type="Gradient" id="Gradient_52q67"]
-colors = PackedColorArray(0.57107276, 0.70874757, 0.97718865, 1, 0.84507114, 0.8450712, 0.84507114, 1)
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_g7bjp"]
+gradient = SubResource("Gradient_forest")
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_52q67"]
-gradient = SubResource("Gradient_52q67")
+[sub_resource type="Gradient" id="Gradient_frost"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 1)
+colors = PackedColorArray(0.5, 0.58, 0.46, 1, 0.66, 0.72, 0.7, 1, 0.86, 0.9, 0.95, 1, 0.97, 0.98, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2ev0e"]
+gradient = SubResource("Gradient_frost")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_patch"]
+seed = 11
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_patch"]
+width = 256
+height = 256
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_patch")
+seamless = true
+seamless_blend_skirt = 0.2
+
+[sub_resource type="Gradient" id="Gradient_plains"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(0.34, 0.5, 0.15, 1, 0.5, 0.64, 0.19, 1, 0.62, 0.64, 0.27, 1, 0.68, 0.64, 0.42, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_scdyt"]
+gradient = SubResource("Gradient_plains")
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_ktme4")
-shader_parameter/height = 144.60000000000002
-shader_parameter/color_gradient = SubResource("GradientTexture1D_dndda")
-shader_parameter/forest_gradient = SubResource("GradientTexture1D_vwp6g")
-shader_parameter/frost_gradient = SubResource("GradientTexture1D_52q67")
-shader_parameter/plate_tint = 0.35
-shader_parameter/plate_saturation = 0.6
+shader_parameter/height = 208.75
+shader_parameter/plains_gradient = SubResource("GradientTexture1D_scdyt")
+shader_parameter/forest_gradient = SubResource("GradientTexture1D_g7bjp")
+shader_parameter/frost_gradient = SubResource("GradientTexture1D_2ev0e")
+shader_parameter/patch_colors = PackedVector3Array(0.5070785, 0.42003325, 0.059253525, 0.39312315, 0.10653922, 0.0173891, 0.57048154, 0.7105665, 0.9331069)
+shader_parameter/rock_colors = PackedVector3Array(0.18731666, 0.16264719, 0.12596737, 0.14731897, 0.11280477, 0.14731897, 0.15487248, 0.1788675, 0.2428668)
+shader_parameter/sand_colors = PackedVector3Array(0.63828313, 0.5225215, 0.2428668, 0.5382355, 0.40644833, 0.21404114, 0.47699985, 0.47699985, 0.42003325)
+shader_parameter/bark_tints = PackedVector3Array(1, 1, 1, 0.9114075, 0.7105665, 0.7105665, 0.7105665, 0.7677688, 0.9114075)
+shader_parameter/ground_noise = SubResource("NoiseTexture2D_patch")
+shader_parameter/patch_size = 240.0
+shader_parameter/patch_strength = 0.5
+shader_parameter/patch_start = 0.45
+shader_parameter/patch_end = 0.75
+shader_parameter/detail_noise = SubResource("NoiseTexture2D_grain")
+shader_parameter/detail_normal = SubResource("NoiseTexture2D_bump")
+shader_parameter/detail_size = 6.0
+shader_parameter/grain_strength = 0.12
+shader_parameter/grain_coarse_scale = 7.3
+shader_parameter/bump_strength = 0.35
+shader_parameter/detail_distance = 180.0
 shader_parameter/sea_level = 0.0
 shader_parameter/sand_height = 0.3
 shader_parameter/sand_softness = 1.5
-shader_parameter/sand_color = Color(0.76, 0.7, 0.5, 1)
 shader_parameter/shallow_water_color = Color(0.116296984, 0.34481624, 0.39510062, 1)
 shader_parameter/deep_water_color = Color(0.04, 0.18, 0.4, 1)
 shader_parameter/water_depth_range = 6.0
 shader_parameter/water_edge_softness = 0.3
 shader_parameter/water_strength = 0.8610000408975
-shader_parameter/rock_color = Color(0.35, 0.33, 0.32, 1)
 shader_parameter/rock_slope_min = 0.3
 shader_parameter/rock_slope_max = 0.55

@@ -43,6 +43,16 @@ func update(tiles: Array[TerrainTile], center: Vector2) -> void:
 		_add(missing[i])
 
 
+## True while a drawn tile within reach of `center` still has no collider.
+func pending(tiles: Array[TerrainTile], center: Vector2) -> bool:
+	if not is_enabled():
+		return false
+	for tile: TerrainTile in tiles:
+		if tile.shown and tile.body == null and not tile.heights.is_empty() and in_reach(tile, center):
+			return true
+	return false
+
+
 ## Call when a tile starts being drawn: its collider comes right away, so the ground is solid
 ## as soon as it's visible.
 func refresh(tile: TerrainTile, center: Vector2) -> void:

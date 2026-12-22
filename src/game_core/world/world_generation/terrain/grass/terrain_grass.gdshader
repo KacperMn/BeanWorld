@@ -6,12 +6,14 @@ render_mode specular_disabled;
 // Grass blades coloured like the ground they stand on. Based on BinbunGrass's grass shader
 // (shape atlas, wind, dithered alpha); its palette lookup is replaced by the terrain's colour.
 // Per blade (MultiMesh custom data, written by GrassScatter):
-//   r = magic forest weight, g = frostlands weight, b = plate hue,
+//   r = magic forest weight, g = frostlands weight, b = unused,
 //   a = rank 0..1 (random order), used to thin blades out with distance.
-// The terrain colour uniforms come from the include and are copied over by TerrainGrass.
+// The palette colours and ground patches come from the include and are copied over from the
+// terrain material by TerrainGrass, so blades follow the ground's patches.
 // Lit with Godot's default model and an upward normal, like flat ground, so roots blend in.
 
 #include "../shading/terrain_color.gdshaderinc"
+#include "../shading/camera_clearance.gdshaderinc"
 
 uniform bool billboard = true;
 
@@ -41,11 +43,6 @@ uniform float root_brightness : hint_range(0.0, 2.0, 0.01) = 0.9;
 uniform float tip_brightness : hint_range(0.0, 2.0, 0.01) = 1.25;
 // Per-blade brightness spread (0.15 = +-15%).
 uniform float blade_variation : hint_range(0.0, 1.0, 0.01) = 0.15;
-// Large patches shifted towards patch_color.
-uniform sampler2D patch_noise : hint_default_black, filter_linear, repeat_enable;
-uniform float patch_scale = 0.02;
-uniform vec3 patch_color : source_color = vec3(0.75, 0.72, 0.30);
-uniform float patch_strength : hint_range(0.0, 1.0, 0.01) = 0.25;
 
 group_uniforms Wind;
 uniform sampler2D wind_texture;
@@ -90,10 +87,8 @@ void vertex() {
 		atlas_offset = vec2(0.0);
 	} else {
 		// Ground colour at the blade's foot (the instance origin, in the terrain's space).
-		vec3 color = terrain_ground_color(foot.y, blade.r, blade.g, blade.b);
-		float patch = textureLod(patch_noise, foot.xz * patch_scale, 0.0).r;
-		color = mix(color, color * patch_color / max(dot(patch_color, vec3(0.333)), 0.001),
-				patch_strength * smoothstep(0.4, 0.8, patch));
+		// Fine grain from a blurred mip: a blade covers more ground than a pixel of it.
+		vec3 color = terrain_ground_color(foot.y, blade.r, blade.g, foot.xz) * terrain_grain(foot.xz, 1.0, 3.0);
 		ground = color * (1.0 + (hash12(foot.xz) * 2.0 - 1.0) * blade_variation);
 
 		int tile = INSTANCE_ID % 4;
@@ -125,6 +120,10 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (camera_clearance(world, CAMERA_POSITION_WORLD, PROJECTION_MATRIX) > bayer4(FRAGCOORD.xy)) {
+		discard;
+	}
 	float shape = use_atlas ? texture(shape_atlas, UV * 0.5 + atlas_offset).r : texture(shape_texture, UV).r;
 	float alpha = clamp((shape - alpha_cut_start) / (alpha_cut_end - alpha_cut_start), 0.0, 1.0);
 	if (alpha < (dithered_edges ? bayer4(FRAGCOORD.xy) + 0.01 : 0.1)) {

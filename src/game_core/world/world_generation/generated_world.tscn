@@ -5,8 +5,12 @@
 [ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="2_inytw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j6m18"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+sky_top_color = Color(0.11, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.93, 0.84, 0.67, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.36, 0.42, 0.3, 1)
+ground_horizon_color = Color(0.93, 0.84, 0.67, 1)
+sun_angle_max = 20.0
 
 [sub_resource type="Sky" id="Sky_xjgmd"]
 sky_material = SubResource("ProceduralSkyMaterial_j6m18")
@@ -15,8 +19,24 @@ sky_material = SubResource("ProceduralSkyMaterial_j6m18")
 background_mode = 2
 sky = SubResource("Sky_xjgmd")
 ambient_light_source = 3
+ambient_light_energy = 1.1
 tonemap_mode = 2
+tonemap_exposure = 1.05
+tonemap_white = 6.0
 glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.08
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.93, 0.83, 0.66, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0006
+fog_aerial_perspective = 0.6
+fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.18
 
 [sub_resource type="Resource" id="Resource_inytw"]
 resource_local_to_scene = true
@@ -28,7 +48,9 @@ metadata/_custom_type_script = "uid://bqwujd4cjcmh5"
 [node name="generated_world" type="Node3D" unique_id=1497900705]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1984216237]
-transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 15.802486, 0)
+transform = Transform3D(-0.8660254, -0.26495966, 0.4240241, 0, 0.8480482, 0.52991927, -0.50000006, 0.45892355, -0.7344312, 0, 15.802486, 0)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.35
 shadow_enabled = true
 shadow_normal_bias = 0.839
 directional_shadow_max_distance = 108.1
@@ -37,7 +59,10 @@ directional_shadow_max_distance = 108.1
 environment = SubResource("Environment_m1pcu")
 
 [node name="Player" parent="." unique_id=558103743 instance=ExtResource("2_fr5t6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1117.118, 148.10448, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1031.7301, 148.10448, 0)
 stats_component = SubResource("Resource_inytw")
 
-[node name="Terrain" parent="." unique_id=1370598278 instance=ExtResource("1_inytw")]
+[node name="Terrain" parent="." unique_id=1370598278 node_paths=PackedStringArray("sun", "world_environment", "clearance_target") instance=ExtResource("1_inytw")]
+sun = NodePath("../DirectionalLight3D")
+world_environment = NodePath("../WorldEnvironment")
+clearance_target = NodePath("../Player")

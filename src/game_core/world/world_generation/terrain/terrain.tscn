@@ -14,6 +14,8 @@
 [ext_resource type="Script" uid="uid://cgupi3ew1lvb" path="res://src/game_core/world/world_generation/terrain/generator/plate_map.gd" id="12_gjira"]
 [ext_resource type="Material" uid="uid://crjvxqpwi2owo" path="res://src/game_core/world/world_generation/terrain/grass/terrain_grass_material.tres" id="13_e1ypy"]
 [ext_resource type="Script" uid="uid://ugvjck1qrv8u" path="res://src/game_core/world/world_generation/terrain/grass/grass_scatter.gd" id="14_grass"]
+[ext_resource type="Resource" uid="uid://8xjho14c50ay" path="res://src/game_core/world/world_generation/terrain/trees/default_trees.tres" id="15_trees"]
+[ext_resource type="Resource" uid="uid://c52pr6embqrgo" path="res://src/game_core/world/world_generation/terrain/palette/default_palette.tres" id="16_palette"]
 
 [sub_resource type="Resource" id="Resource_qunf8"]
 script = ExtResource("5_4wcia")
@@ -32,9 +34,8 @@ detail_noise = ExtResource("3_qunf8")
 [sub_resource type="Resource" id="Resource_tam24"]
 script = ExtResource("7_e1ypy")
 radii = Vector2(0.8, 0.75)
-shore_width = 0.05
-waterline = 0.95
-shore_irregularity = 0.43
+shore_width = 0.06
+waterline = 0.8500000000000001
 shore_noise = ExtResource("8_gjira")
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_84rto"]
@@ -46,11 +47,13 @@ fractal_octaves = 4
 script = ExtResource("10_gjira")
 noise = ExtResource("9_84rto")
 gap_noise = SubResource("FastNoiseLite_84rto")
-height = 110.0
-width = 100.0
-peak_sharpness = 0.65
-edge_wobble = 0.15
-gaps = 0.3
+height = 145.0
+width = 105.0
+peak_sharpness = 0.75
+jaggedness = 0.7
+roughness = 0.15
+edge_wobble = 0.5
+gaps = 0.4
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_4wcia"]
 seed = 856568460
@@ -59,15 +62,17 @@ fractal_octaves = 2
 
 [sub_resource type="Resource" id="Resource_vm2ou"]
 script = ExtResource("12_gjira")
-plates_per_side = 6
+jitter = 0.4
+border_density = 0.7
 warp_noise = SubResource("FastNoiseLite_4wcia")
+warp_strength = 260.0
 
 [sub_resource type="Resource" id="Resource_3roic"]
 script = ExtResource("12_84rto")
 world_seed = 476338633
 size = 4096.0
 noise = ExtResource("11_4wcia")
-height = 26.0
+height = 60.0
 base_wavelength = 1310.0
 island = SubResource("Resource_tam24")
 plates = SubResource("Resource_vm2ou")
@@ -77,14 +82,19 @@ biomes = SubResource("Resource_rdn5k")
 [sub_resource type="Resource" id="Resource_grass"]
 script = ExtResource("14_grass")
 material = ExtResource("13_e1ypy")
+density = 2.4
 radius = 170.0
 blade_size = 1.2
 min_scale = 0.4
 max_scale = 1.4
+far_widen = 1.15
 
 [node name="Terrain" type="Node3D" unique_id=1370598278]
 script = ExtResource("2_e1ypy")
 generator = SubResource("Resource_3roic")
 material = ExtResource("1_qunf8")
+palette = ExtResource("16_palette")
 lod_distances = PackedFloat32Array(256, 512, 1024)
 grass = SubResource("Resource_grass")
+trees = ExtResource("15_trees")
+clearance_height = null

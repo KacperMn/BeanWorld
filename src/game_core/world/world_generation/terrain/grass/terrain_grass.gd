@@ -8,9 +8,16 @@ extends RefCounted
 ## Grass cells scattered at the same time. Each takes a few ms on a worker.
 const MAX_JOBS: int = 2
 
+## The focus must move this far (metres) before cells' blade counts are updated.
+const VISIBILITY_STEP: float = 1.0
+## Blade counts change in steps of 1/DENSITY_STEPS of a cell's blades.
+const DENSITY_STEPS: float = 16.0
+
 ## Terrain-material uniforms the grass shader shares (see shading/terrain_color.gdshaderinc).
-const COLOR_PARAMS: Array[StringName] = [&"height", &"color_gradient", &"forest_gradient",
-		&"frost_gradient", &"plate_tint", &"plate_saturation"]
+const COLOR_PARAMS: Array[StringName] = [&"height", &"plains_gradient", &"forest_gradient",
+		&"frost_gradient", &"patch_colors", &"rock_colors", &"sand_colors", &"bark_tints",
+		&"ground_noise", &"patch_size", &"patch_strength", &"patch_start", &"patch_end",
+		&"detail_noise", &"detail_size", &"grain_strength", &"grain_coarse_scale"]
 
 
 enum CellState {WAITING, RUNNING, DONE}
@@ -27,6 +34,10 @@ class Cell extends RefCounted:
 	var band: int = -1 ## Distance band of the blade mesh shown (see GrassScatter.band_at()).
 	var result: Array ## [buffer, count, min y, max y], set by the worker.
 	var instance: MultiMeshInstance3D
+	## The blades, kept to rebuild the MultiMesh when the band changes (see _set_band()).
+	var buffer: PackedFloat32Array
+	var aabb: AABB ## Bounds of the blades, in the cell's space.
+	var count: int = 0 ## Blades in `buffer`.
 
 
 var _terrain: Terrain
@@ -38,6 +49,7 @@ var _settings: GrassScatter ## Prepared private copy the workers read.
 var _material: Material ## Private copy of grass.material with the terrain colours.
 var _generation: int = 0
 var _stale: bool = true
+var _visibility_at: Vector2 = Vector2.INF ## Focus at the last visibility update.
 
 
 func _init(terrain: Terrain, quadtree: TerrainQuadtree) -> void:
@@ -106,32 +118,39 @@ func update(center: Vector2) -> void:
 				< TerrainUtils.rect_distance(center, b.origin, cell_size))
 
 
-## Starts scatter jobs for the nearest waiting cells, once the ground near the player is built.
+## Starts scatter jobs for the nearest waiting cells, once the ground near the player is built
+## and the trees around the next cell are placed (grass keeps clear of their trunks).
 func dispatch(center: Vector2) -> void:
 	if _todo.is_empty() or _jobs.size() >= MAX_JOBS or _quadtree.ground_pending(center):
 		return
 	var tile_size: float = _terrain.tile_size
 	var cell_size: float = tile_size / _settings.cells_per_tile(tile_size)
 	while _jobs.size() < MAX_JOBS and not _todo.is_empty():
-		var cell: Cell = _todo.pop_front()
+		var cell: Cell = _todo.front()
 		if _cells.get(cell.key) != cell or cell.state != CellState.WAITING:
+			_todo.pop_front()
 			continue
+		var clearings: Variant = _terrain.get_tree_clearings(cell.origin, cell_size)
+		if clearings == null:
+			return
+		_todo.pop_front()
 		var tile: TerrainTile = cell.tile
 		var rng_seed: int = hash([_terrain.generator.world_seed, cell.key.x, cell.key.y])
 		cell.state = CellState.RUNNING
 		cell.generation = _generation
 		cell.task = WorkerThreadPool.add_task(_scatter.bind(cell, _settings, cell_size,
 				tile.heights, tile.colors, tile.plate_hues, tile.corner, tile.quads + 1,
-				tile.size / tile.quads, rng_seed), false, "Terrain grass")
+				tile.size / tile.quads, rng_seed, clearings), false, "Terrain grass")
 		_jobs.append(cell)
 
 
 ## Worker-thread entry point. Only reads its arguments and writes `cell.result`.
 static func _scatter(cell: Cell, settings: GrassScatter, size: float,
 		heights: PackedFloat32Array, colors: PackedColorArray, plate_hues: PackedFloat32Array,
-		corner: Vector2, side: int, spacing: float, rng_seed: int) -> void:
+		corner: Vector2, side: int, spacing: float, rng_seed: int,
+		clearings: PackedFloat32Array) -> void:
 	cell.result = settings.scatter(cell.origin, size, heights, colors, plate_hues, corner, side,
-			spacing, rng_seed)
+			spacing, rng_seed, clearings)
 
 
 ## Waits for (frees) finished scatter jobs and shows their grass.
@@ -180,6 +199,29 @@ func update_view(center: Vector2) -> void:
 	_update_visibility(center)
 
 
+## True once every grass cell around the focus is scattered and shown (see Terrain.is_loaded()).
+func is_loaded() -> bool:
+	if _terrain.grass == null:
+		return true
+	if _stale:
+		return false
+	for cell: Cell in _cells.values():
+		if cell.state != CellState.DONE:
+			return false
+	return true
+
+
+## Camera clearance (shading/camera_clearance.gdshaderinc): the point to keep in view, world
+## space. Per frame.
+func set_clearance(enabled: bool, target: Vector3) -> void:
+	var material: ShaderMaterial = _material as ShaderMaterial
+	if material == null or _terrain.grass == null or material == _terrain.grass.material:
+		return
+	material.set_shader_parameter(&"clearance_enabled", enabled)
+	if enabled:
+		material.set_shader_parameter(&"clearance_target", target)
+
+
 func _make_instance(cell: Cell, center: Vector2) -> void:
 	var count: int = cell.result[1]
 	var grass: GrassScatter = _terrain.grass
@@ -189,28 +231,24 @@ func _make_instance(cell: Cell, center: Vector2) -> void:
 	var min_y: float = cell.result[2]
 	var max_y: float = cell.result[3]
 
-	var dist: float = TerrainUtils.rect_distance(center, cell.origin, size)
-	var multimesh: MultiMesh = MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_custom_data = true
-	cell.band = _settings.band_at(dist)
-	multimesh.mesh = _settings.get_blade_mesh(cell.band)
-	multimesh.instance_count = count
-	multimesh.buffer = cell.result[0]
+	# Known bounds, so the engine doesn't scan the buffer. Padded for blade size and wind.
+	var pad: float = 2.0 * _settings.get_max_blade_height()
+	cell.aabb = AABB(Vector3(-pad, min_y - pad, -pad),
+			Vector3(size + 2.0 * pad, max_y - min_y + 2.0 * pad, size + 2.0 * pad))
+	cell.buffer = cell.result[0]
+	cell.count = count
 	cell.result = []
 
+	var dist: float = TerrainUtils.rect_distance(center, cell.origin, size)
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = "Grass_%d_%d" % [cell.key.x, cell.key.y]
-	instance.multimesh = multimesh
 	instance.material_override = _material
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.position = Vector3(cell.origin.x, 0.0, cell.origin.y)
+	instance.custom_aabb = cell.aabb
 	cell.instance = instance
+	cell.band = -1
 	_show_share(cell, dist)
-	# Known bounds, so the engine doesn't scan the buffer. Padded for blade size and wind.
-	var pad: float = 2.0 * _settings.get_max_blade_height()
-	instance.custom_aabb = AABB(Vector3(-pad, min_y - pad, -pad),
-			Vector3(size + 2.0 * pad, max_y - min_y + 2.0 * pad, size + 2.0 * pad))
 	# No owner, so grass never gets serialised into the .tscn.
 	_terrain.add_child(instance)
 
@@ -251,9 +289,12 @@ func _make_material() -> Material:
 ## Per cell, draws only the blades the shader keeps at the cell's nearest point (they come
 ## first in the buffer, see GrassScatter.STRIDE), so thinned-out blades cost nothing, hides
 ## cells past the grass radius, and swaps in the blade mesh for the cell's distance band.
+## Moving the focus changes every cell's share only a little, so this runs once the focus has
+## moved VISIBILITY_STEP metres, not every frame.
 func _update_visibility(center: Vector2) -> void:
-	if _cells.is_empty():
+	if _cells.is_empty() or center.distance_to(_visibility_at) < VISIBILITY_STEP:
 		return
+	_visibility_at = center
 	var size: float = _terrain.tile_size / _settings.cells_per_tile(_terrain.tile_size)
 	for cell: Cell in _cells.values():
 		if cell.instance:
@@ -261,15 +302,34 @@ func _update_visibility(center: Vector2) -> void:
 
 
 func _show_share(cell: Cell, dist: float) -> void:
-	var multimesh: MultiMesh = cell.instance.multimesh
 	var band: int = _settings.band_at(dist)
 	if cell.band != band:
-		cell.band = band
-		multimesh.mesh = _settings.get_blade_mesh(band)
-	var shown: int = ceili(multimesh.instance_count * _settings.density_at(dist))
+		_set_band(cell, band)
+	var multimesh: MultiMesh = cell.instance.multimesh
+	# Rounded up to steps: changing visible_instance_count makes the engine upload the whole
+	# buffer again, so it must not change every frame. The shader thins blades exactly anyway
+	# (it collapses the extra ones), so drawing a few more than needed only costs vertices.
+	var density: float = _settings.density_at(dist)
+	var shown: int = 0 if density <= 0.0 \
+			else mini(multimesh.instance_count, ceili(multimesh.instance_count * ceilf(density * DENSITY_STEPS) / DENSITY_STEPS))
 	if multimesh.visible_instance_count != shown:
 		multimesh.visible_instance_count = shown
 	cell.instance.visible = shown > 0
+
+
+## Gives the cell a new MultiMesh with the blade mesh of `band`. Changing the mesh of an
+## existing MultiMesh makes the engine read its whole buffer back from the GPU to work out new
+## bounds, which stalls the frame for tens of ms; uploading the kept buffer again is cheap.
+func _set_band(cell: Cell, band: int) -> void:
+	cell.band = band
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
+	multimesh.custom_aabb = cell.aabb
+	multimesh.mesh = _settings.get_blade_mesh(band)
+	multimesh.instance_count = cell.count
+	multimesh.buffer = cell.buffer
+	cell.instance.multimesh = multimesh
 
 
 ## Grass grows on drawn full-detail tiles, from their own height grid.
