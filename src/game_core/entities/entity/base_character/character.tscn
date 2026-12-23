@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://dblmm86gfsrwj"]
 
 [ext_resource type="Script" uid="uid://cdae1xa143eul" path="res://src/game_core/entities/entity/base_character/character.gd" id="1_ein7y"]
-[ext_resource type="PackedScene" uid="uid://b0gnhue7i3ie" path="res://src/game_core/entities/entity/base_entity/base_entity.tscn" id="1_tsf1a"]
+[ext_resource type="PackedScene" uid="uid://c54poeiph7o5a" path="res://src/game_core/entities/entity/base_dynamic_entity/dynamic_entity.tscn" id="1_tsf1a"]
 [ext_resource type="Script" uid="uid://bqwujd4cjcmh5" path="res://src/game_core/entities/entity/base_entity/stats_component/stats_component.gd" id="3_px743"]
 [ext_resource type="Script" uid="uid://mibyfpkula2e" path="res://src/game_core/entities/entity/base_character/action_component/action_component.gd" id="5_px743"]
 [ext_resource type="PackedScene" uid="uid://blphhc4lqyxm3" path="res://src/game_core/entities/entity/base_character/awareness_component/awareness_component.tscn" id="5_tprp4"]
 [ext_resource type="PackedScene" uid="uid://yl0wjdar65o5" path="res://src/game_core/entities/entity/base_character/facing_direction_node.tscn" id="6_px743"]
+[ext_resource type="PackedScene" uid="uid://cyjsx53nx43pe" path="res://src/game_core/entities/entity/base_character/hud/entity_hud.tscn" id="7_hud"]
 
 [sub_resource type="Resource" id="Resource_px743"]
 resource_local_to_scene = true
@@ -22,6 +23,8 @@ stats_component = SubResource("Resource_px743")
 [node name="EntityCollider" parent="." index="0" unique_id=205919405]
 shape = SubResource("CapsuleShape3D_k8yhq")
 
+[node name="EntityHUD" parent="." index="5" unique_id=624023189 instance=ExtResource("7_hud")]
+
 [node name="AwarenessComponent" parent="." index="6" unique_id=980788632 instance=ExtResource("5_tprp4")]
 
 [node name="ActionComponent" type="Node3D" parent="." index="7" unique_id=2011348476]
@@ -30,3 +33,5 @@ metadata/_custom_type_script = "uid://mibyfpkula2e"
 
 [node name="FacingDirectionNode" parent="." index="8" unique_id=257529995 instance=ExtResource("6_px743")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[connection signal="health_changed" from="HealthComponent" to="EntityHUD" method="_on_health_changed"]

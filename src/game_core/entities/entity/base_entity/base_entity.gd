@@ -1,22 +1,25 @@
 class_name Entity extends CharacterBody3D
+## Base of everything that lives in the world and can be hit: collider, animation tree, stats,
+## status, health and combat. Doesn't move on its own (see DynamicEntity) and has no HUD
+## (see Character).
 
 @export var stats_component: StatsComponent
 @onready var status_component: StatusComponent = StatusComponent.new()
 
-@onready var shape: CapsuleShape3D = $EntityCollider.shape
+## Getters rather than @onready, so they're usable before the node enters the tree (child nodes
+## exist right after instantiate()), e.g. by TreeEntity.configure().
+var collider: CollisionShape3D:
+	get: return $EntityCollider
+var shape: CapsuleShape3D:
+	get: return collider.shape
 
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var combat_component: CombatComponent = $CombatComponent
-@onready var movement_component: MovementComponent = $MovementComponent
-
-@onready var hud: EntityHUD = $EntityHUD
 
 func _ready() -> void:
 	setup_health_component()
 	combat_component.setup(status_component)
 	stats_component.initialize_stats()
-	movement_component.setup(stats_component, status_component, self as CharacterBody3D)
-	setup_hud()
 
 func apply_status_effect(effect: StatusEffect) -> void:
 	add_child(effect)
@@ -27,7 +30,7 @@ func hurt(amount: float, instigator: Entity = null) -> void:
 	health_component.hurt(amount)
 	if instigator:
 		combat_component.enter_combat()
-	
+
 func deal_damage(amount: float, target: Entity) -> void:
 	target.hurt(amount, self)
 	combat_component.enter_combat()
@@ -51,6 +54,3 @@ func _on_death() -> void:
 
 func setup_health_component() -> void:
 	health_component.setup(stats_component)
-
-func setup_hud() -> void:
-	hud.setup(stats_component.health_stat.max_value, stats_component.health_stat.current_value, shape)

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cyjsx53nx43pe"]
 
-[ext_resource type="Script" uid="uid://dxm0iys2rsxin" path="res://src/game_core/entities/entity/base_entity/hud/entity_hud.gd" id="1_cojea"]
+[ext_resource type="Script" uid="uid://dxm0iys2rsxin" path="res://src/game_core/entities/entity/base_character/hud/entity_hud.gd" id="1_cojea"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a8akp"]
 bg_color = Color(0, 0, 0, 0.4392157)
