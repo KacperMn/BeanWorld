@@ -31,10 +31,6 @@ func hurt(amount: float, instigator: Entity = null) -> void:
 	if instigator:
 		combat_component.enter_combat()
 
-func deal_damage(amount: float, target: Entity) -> void:
-	target.hurt(amount, self)
-	combat_component.enter_combat()
-
 func heal(amount: float) -> void:
 	if status_component.is_alive == false:
 		return

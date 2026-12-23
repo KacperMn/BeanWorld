@@ -14,3 +14,8 @@ func _ready() -> void:
 
 func setup_hud() -> void:
 	hud.setup(stats_component.health_stat.max_value, stats_component.health_stat.current_value, shape)
+
+func deal_damage(amount: float, target: Entity) -> void:
+	target.hurt(amount, self)
+	if target is Character:
+		target.combat_component.enter_combat()

@@ -1,7 +1,7 @@
 class_name SingleTargetAction extends Action
 
 @export var max_range: float = 3.0
-@export_flags_3d_physics var target_mask: int = 1
+@export_flags_3d_physics var target_mask: int = 1 | 8 ## Entity and Tree.
 
 func on_activate() -> void:
 	var hit := _cast_ray()

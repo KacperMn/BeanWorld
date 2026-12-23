@@ -10,3 +10,4 @@ metadata/_custom_type_script = "uid://yw56g3cmrhjy"
 [node name="RangeArea" parent="." unique_id=451600284 instance=ExtResource("2_5a5l3")]
 radius = 3.0
 cone_angle = 120.0
+collision_mask_override = 9

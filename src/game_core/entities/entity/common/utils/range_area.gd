@@ -3,7 +3,7 @@ extends Area3D
 
 @export var radius: float = 1.0
 @export var cone_angle: float = 360.0
-@export var collision_mask_override: int = 1 << 0
+@export_flags_3d_physics var collision_mask_override: int = 1 << 0
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape
 

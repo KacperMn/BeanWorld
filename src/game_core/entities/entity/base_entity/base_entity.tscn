@@ -14,7 +14,7 @@ metadata/_custom_type_script = "uid://bqwujd4cjcmh5"
 resource_local_to_scene = true
 
 [node name="BaseEntity" type="CharacterBody3D" unique_id=558103743]
-collision_mask = 3
+collision_mask = 11
 script = ExtResource("1_peqsn")
 stats_component = SubResource("Resource_2h823")
 

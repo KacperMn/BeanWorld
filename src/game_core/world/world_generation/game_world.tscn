@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://b3ialfa2hggw3" path="res://src/game_core/world/world_generation/terrain/terrain.gd" id="5_tc7vt"]
 [ext_resource type="Material" uid="uid://fsvli7vyqx21" path="res://src/game_core/world/world_generation/terrain/shading/terrain_material.tres" id="6_255ln"]
 [ext_resource type="Script" uid="uid://6xvlx84qrv76" path="res://src/game_core/world/world_generation/contents/world_contents.gd" id="7_hurvv"]
-[ext_resource type="Environment" path="res://src/game_core/world/world_generation/environment/world_environment.tres" id="8_env"]
+[ext_resource type="Environment" uid="uid://bhk8raklwqa4r" path="res://src/game_core/world/world_generation/environment/world_environment.tres" id="8_env"]
 
 [node name="GameWorld" type="Node3D" unique_id=1497900705 node_paths=PackedStringArray("terrain", "contents", "sun", "world_environment")]
 script = ExtResource("1_hkgfd")

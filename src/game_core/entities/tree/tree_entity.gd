@@ -4,7 +4,8 @@ extends Entity
 ## (TreeLayer, through ContentEntities) put one over every tree within TreeScatter.entity_radius
 ## at runtime and pool it again out of range. The tree itself stays drawn by the tree layer's
 ## MultiMeshes, so this scene has no mesh.
-## Trees never move, so this is a plain (static) Entity with no HUD. Death isn't handled yet.
+## Trees never move, so this is a plain (static) Entity with no HUD. On death it
+## fells itself through WorldContents.remove() (see _on_death()).
 
 ## Stable content id of the tree ("trees/<cell x>/<cell z>/<spot>", see TreeLayer). The same
 ## every run; WorldContents.remove() takes it to fell the tree.
@@ -34,3 +35,16 @@ func configure(id: String, tree_species: TreeSpecies, foot: Vector3, angle: floa
 func _reset() -> void:
 	status_component.set_is_alive(true)
 	stats_component.health_stat.set_value_to_max()
+
+
+## Fells the tree: removes its content item from WorldContents (this entity's parent), which
+## stops drawing it, regrows decorators and releases (pools) this entity. Freeing only the
+## entity wouldn't work: the tree would stay drawn and get a new entity on the next update.
+## Deferred, so the entity isn't detached in the middle of the hurt() that killed it.
+func _on_death() -> void:
+	super()
+	var contents: WorldContents = get_parent() as WorldContents
+	if contents:
+		contents.remove.call_deferred(content_id)
+	else:
+		queue_free() # Not spawned by the world contents (e.g. placed by hand in a test scene).
