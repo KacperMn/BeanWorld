@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://b875rcdpqrb0b" path="res://addons/stylized_trees/Models/STPine5.fbx" id="35_stpine5"]
+[ext_resource type="Texture2D" uid="uid://dk0pl1j8rqv1p" path="res://addons/stylized_trees/Textures/STPineTrunkTexture.png" id="34_stpinetrunktexture"]
+
+[resource]
+resource_name = "Dead pine"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("35_stpine5")])
+trunk_texture = ExtResource("34_stpinetrunktexture")
+min_scale = 1.1
+max_scale = 2.0

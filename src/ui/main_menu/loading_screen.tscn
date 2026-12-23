@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menu/menu_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://src/ui/menu/menu_theme.tres" id="2_theme"]
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -492.5
+offset_top = 429.0
+offset_right = 492.5
+offset_bottom = 634.0
+grow_horizontal = 2
+theme_type_variation = &"MenuTitleLabel"
+theme_override_font_sizes/font_size = 70
+text = "Loading..."
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true

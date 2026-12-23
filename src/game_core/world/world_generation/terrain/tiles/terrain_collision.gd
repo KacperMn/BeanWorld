@@ -5,8 +5,8 @@ extends RefCounted
 ## collider matching its mesh, at whatever level it has, so there is never visible ground
 ## without collision under the player. Main thread only.
 
-## Colliders created per update (every 0.25 s), nearest first, so arriving somewhere new
-## doesn't spike a frame. Tiles drawn within range get theirs at once (see refresh()).
+## Colliders created per update (every GameWorld.TICK_INTERVAL), nearest first, so arriving somewhere new
+## doesn't spike a frame. Tiles drawn within range get theirs at once (see refresh_collider()).
 const MAX_NEW_BODIES: int = 4
 
 var _terrain: Terrain
@@ -16,13 +16,13 @@ func _init(terrain: Terrain) -> void:
 	_terrain = terrain
 
 
-## Colliders are built at runtime only, never in the editor.
+## Colliders are built at runtime only, never in the editor, and not with collision_radius 0.
 func is_enabled() -> bool:
-	return _terrain.generate_collision and not Engine.is_editor_hint()
+	return _terrain.collision_radius > 0.0 and not Engine.is_editor_hint()
 
 
 ## Within collision range of `center` (always false when collision is off).
-func in_reach(tile: TerrainTile, center: Vector2) -> bool:
+func in_collision_range(tile: TerrainTile, center: Vector2) -> bool:
 	if not is_enabled():
 		return false
 	return tile.distance_to(center) <= _terrain.collision_radius
@@ -32,43 +32,43 @@ func in_reach(tile: TerrainTile, center: Vector2) -> bool:
 func update(tiles: Array[TerrainTile], center: Vector2) -> void:
 	var missing: Array[TerrainTile] = []
 	for tile: TerrainTile in tiles:
-		var near: bool = tile.shown and in_reach(tile, center)
+		var near: bool = tile.shown and in_collision_range(tile, center)
 		if near and tile.body == null and not tile.heights.is_empty():
 			missing.append(tile)
 		elif not near and tile.body:
-			drop(tile)
+			remove_collider(tile)
 	missing.sort_custom(func(a: TerrainTile, b: TerrainTile) -> bool:
 		return a.distance_to(center) < b.distance_to(center))
 	for i: int in mini(missing.size(), MAX_NEW_BODIES):
-		_add(missing[i])
+		_add_collider(missing[i])
 
 
 ## True while a drawn tile within reach of `center` still has no collider.
-func pending(tiles: Array[TerrainTile], center: Vector2) -> bool:
+func has_missing_colliders(tiles: Array[TerrainTile], center: Vector2) -> bool:
 	if not is_enabled():
 		return false
 	for tile: TerrainTile in tiles:
-		if tile.shown and tile.body == null and not tile.heights.is_empty() and in_reach(tile, center):
+		if tile.shown and tile.body == null and not tile.heights.is_empty() and in_collision_range(tile, center):
 			return true
 	return false
 
 
 ## Call when a tile starts being drawn: its collider comes right away, so the ground is solid
 ## as soon as it's visible.
-func refresh(tile: TerrainTile, center: Vector2) -> void:
-	drop(tile)
-	if in_reach(tile, center):
-		_add(tile)
+func refresh_collider(tile: TerrainTile, center: Vector2) -> void:
+	remove_collider(tile)
+	if in_collision_range(tile, center):
+		_add_collider(tile)
 
 
-func drop(tile: TerrainTile) -> void:
+func remove_collider(tile: TerrainTile) -> void:
 	if tile.body:
 		tile.body.queue_free()
 		tile.body = null
 
 
-func _add(tile: TerrainTile) -> void:
-	tile.body = _make_body(tile.heights, tile.quads, tile.size / tile.quads)
+func _add_collider(tile: TerrainTile) -> void:
+	tile.body = _make_body(tile.heights, tile.quads_per_side, tile.size / tile.quads_per_side)
 	tile.instance.add_child(tile.body)
 
 

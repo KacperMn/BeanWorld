@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://og0gtlg177wk"]
+
+[ext_resource type="Script" uid="uid://q218wyn8wc26" path="res://src/ui/main_menu/main_menu.gd" id="1_qoywa"]
+[ext_resource type="Texture2D" uid="uid://bc1458jlemi31" path="res://src/ui/Screenshot 2026-12-23 221744.png" id="2_qoywa"]
+[ext_resource type="PackedScene" path="res://src/ui/main_menu/title_screen.tscn" id="3_title"]
+[ext_resource type="PackedScene" path="res://src/ui/main_menu/loading_screen.tscn" id="4_loading"]
+[ext_resource type="Script" path="res://src/ui/menu/menu_screen_switcher.gd" id="5_switcher"]
+[ext_resource type="PackedScene" path="res://src/ui/options/options_screen.tscn" id="6_options"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cw1nv"]
+texture = ExtResource("2_qoywa")
+modulate_color = Color(0.36708885, 0.3640013, 0.26376244, 1)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qoywa")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_cw1nv")
+
+[node name="Screens" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_switcher")
+
+[node name="TitleScreen" parent="Screens" instance=ExtResource("3_title")]
+layout_mode = 1
+
+[node name="LoadingScreen" parent="Screens" instance=ExtResource("4_loading")]
+layout_mode = 1
+
+[node name="OptionsScreen" parent="Screens" instance=ExtResource("6_options")]
+layout_mode = 1

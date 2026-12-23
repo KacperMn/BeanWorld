@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://lbex3ebpyyru" path="res://addons/stylized_trees/Models/STOak1.fbx" id="6_stoak1"]
+[ext_resource type="PackedScene" uid="uid://dq5gcri1ag2cx" path="res://addons/stylized_trees/Models/STOak2.fbx" id="7_stoak2"]
+[ext_resource type="PackedScene" uid="uid://buvbsoow0yll2" path="res://addons/stylized_trees/Models/STOak3.fbx" id="8_stoak3"]
+[ext_resource type="PackedScene" uid="uid://bprag847u8frq" path="res://addons/stylized_trees/Models/STOak4.fbx" id="9_stoak4"]
+[ext_resource type="Texture2D" uid="uid://cu13o8dfx7nsd" path="res://addons/stylized_trees/Textures/STOakLeafTexture.png" id="10_stoakleaftexture"]
+[ext_resource type="Texture2D" uid="uid://b1mm36xmyx3w4" path="res://addons/stylized_trees/Textures/STOakTrunkTexture.png" id="11_stoaktrunktexture"]
+
+[resource]
+resource_name = "Oak"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("6_stoak1"), ExtResource("7_stoak2"), ExtResource("8_stoak3"), ExtResource("9_stoak4")])
+leaf_texture = ExtResource("10_stoakleaftexture")
+trunk_texture = ExtResource("11_stoaktrunktexture")
+max_scale = 2.0

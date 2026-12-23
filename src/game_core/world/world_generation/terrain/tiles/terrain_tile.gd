@@ -9,7 +9,7 @@ var level: int = 0 ## 0 = full detail. Each level up doubles the size and the qu
 var coord: Vector2i ## Position in the grid of tiles of this level.
 var corner: Vector2 ## Minimum corner, in the terrain's space.
 var size: float = 0.0 ## Side length in metres.
-var center: Vector2
+var center: Vector2 ## In the terrain's space.
 
 var parent: TerrainTile
 var children: Array[TerrainTile] = [] ## Four, or none.
@@ -17,13 +17,16 @@ var split: bool = false ## Detail wanted here is finer than this level: the chil
 var shown: bool = false ## Its mesh is the one drawn for its area.
 var busy: bool = false ## A job is building its mesh.
 var dead: bool = false ## Removed from the tree; results for it are dropped.
+var in_range: bool = false ## Within the render distance: loaded. Out of it, it has no mesh.
 var sort_key: float = 0.0 ## Build order (lower first), set by TerrainQuadtree.
+## Bumped when footprints over the tile change; its mesh is current while built_version matches.
+var content_version: int = 0
+var built_version: int = 0
 
 var instance: MeshInstance3D ## Created with the mesh; null until then.
-var quads: int = 0 ## Quads per side of the mesh.
-var heights: PackedFloat32Array ## Height grid of the mesh ((quads + 1)², for collision).
-var colors: PackedColorArray ## Vertex colours (biomes, land-ness), level 0 only, for grass.
-var plate_hues: PackedFloat32Array ## Plate hue per vertex, level 0 only, for grass.
+var quads_per_side: int = 0 ## Of the mesh.
+var heights: PackedFloat32Array ## Height grid of the mesh ((quads_per_side + 1)², for collision).
+var colors: PackedColorArray ## Vertex biome weights, level 0 only, for grass.
 var body: StaticBody3D ## Collider, while shown and in collision range.
 
 
@@ -31,9 +34,14 @@ func has_mesh() -> bool:
 	return instance != null
 
 
+## No mesh yet, or one built before the footprints over it last changed.
+func needs_mesh() -> bool:
+	return instance == null or built_version != content_version
+
+
 ## Distance from `point` to the nearest point of the tile (0 inside).
 func distance_to(point: Vector2) -> float:
-	return TerrainUtils.rect_distance(point, corner, size)
+	return WorldUtils.distance_to_square(point, corner, size)
 
 
 ## An ancestor's mesh is drawn over this tile's area.

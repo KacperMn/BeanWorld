@@ -1,298 +1,227 @@
 @tool
 class_name Terrain
 extends Node3D
-## Builds the terrain described by a TerrainGenerator as a quadtree of tiles around the focus:
-## small full-detail tiles nearby, ever bigger and coarser tiles further out. This node holds
-## the settings and runs three helpers each frame:
-## - TerrainQuadtree: tiles, detail levels, worker jobs, meshes.
-## - TerrainCollision: heightfield colliders near the focus.
-## - TerrainGrass: grass on full-detail tiles near the focus.
-## - TerrainTrees: trees over the whole island (models near, billboards far, entities close by).
-## - TerrainAtmosphere: sky, haze and sun following the biome around the focus (game only).
-## Colours come from `palette`, pushed into the terrain material and from there into the grass
-## and tree materials.
-## Every job is waited for, and the node waits for running jobs when it leaves the tree.
+## The terrain and its decorators around the focus, run by the GameWorld parent. Helpers:
+## - TerrainQuadtree: the ground as a quadtree of tiles, small full-detail tiles near the
+##   focus and ever bigger, coarser tiles further out; worker jobs build their meshes.
+## - TerrainCollision: heightfield colliders on the tiles near the focus.
+## - TerrainGrass: grass (a decorator) on full-detail tiles near the focus.
+## What the terrain and grass are comes from the WorldDefinition; how far and how detailed
+## they are drawn from VideoSettings. Contents affect the terrain only through footprints
+## (WorldContents): grass keeps clear of them, ground under flattening footprints is levelled,
+## and both are rebuilt where footprints change.
+## Every worker job is waited for, also when the node leaves the tree.
 
-@export_tool_button("Rebuild") var rebuild_button: Callable = rebuild
-@export_tool_button("Roll new seed") var roll_button: Callable = roll_new_seed
+## Worker jobs building terrain tiles at the same time. GDScript sampling stops scaling at
+## about 4 threads, and more jobs only slow the game's own scripts down.
+const MAX_JOBS: int = 3
 
-## The terrain description. Save it as a .tres to reuse it elsewhere.
-@export var generator: TerrainGenerator:
-	set(v):
-		generator = TerrainUtils.rewatch(generator, v, queue_rebuild)
-		queue_rebuild()
-
-## Shader material shared by all tiles. Its "height" parameter is set to the peak height.
+## Shader material shared by all tiles (shading/terrain_material.tres). Its ground patch and
+## grain settings are copied onto the grass and tree materials.
 @export var material: ShaderMaterial:
 	set(v):
 		material = v
-		_apply_palette()
 		_quadtree.set_material(v)
 		_grass.mark_stale()
-		_trees.mark_stale()
-
-## Colours of each biome: ground, rock, sand, leaves, bark, and sky and light.
-@export var palette: WorldPalette:
-	set(v):
-		palette = TerrainUtils.rewatch(palette, v, _on_palette_changed)
-		_on_palette_changed()
+		var world: GameWorld = get_parent() as GameWorld
+		if world:
+			world.on_terrain_material_changed()
 
 @export_group("Tiles")
-## Side length of a full-detail tile in metres. Each coarser level doubles it.
-@export_range(32.0, 512.0, 16.0) var tile_size: float = 128.0:
+## Side length of a full-detail tile in metres; also one chunk of VideoSettings.render_distance.
+## Each coarser level doubles it. Collision is built from tiles, so this is engine set-up, not a
+## per-player setting.
+@export_range(32.0, 512.0, 16.0, "suffix:m") var tile_size: float = 128.0:
 	set(v):
 		tile_size = v
-		queue_rebuild()
+		_request_rebuild()
 
 ## Distance between vertices at full detail, in metres. Each coarser level doubles it.
 ## Rounded so a tile has a power-of-two number of quads per side (the same at every level).
-@export_range(0.5, 8.0, 0.5) var quad_size: float = 2.0:
+@export_range(0.5, 8.0, 0.5, "suffix:m") var quad_size: float = 2.0:
 	set(v):
 		quad_size = v
-		queue_rebuild()
-
-## Distances from the focus (to a tile's nearest point) where each coarser level starts.
-## Three entries = four levels: 128, 256, 512 and 1024 m tiles with 2, 4, 8 and 16 m quads
-## (default tile_size and quad_size). Levels are capped where one tile covers the world.
-@export var lod_distances: PackedFloat32Array = PackedFloat32Array([256.0, 512.0, 1024.0]):
-	set(v):
-		var levels_changed: bool = v.size() != lod_distances.size()
-		lod_distances = v
-		if levels_changed:
-			queue_rebuild()
-		else:
-			_quadtree.invalidate_detail()
-
-## Worker jobs running at the same time. GDScript sampling stops scaling at about 4 threads,
-## and more jobs only slow the game's own scripts down.
-@export_range(1, 8, 1) var max_jobs: int = 3
-
-## The focus must move this far, in metres, before tile detail is re-evaluated.
-@export_range(1.0, 128.0, 1.0) var refresh_distance: float = 16.0
+		_request_rebuild()
 
 @export_group("Collision")
-## Builds heightfield colliders at runtime (never in the editor).
-@export var generate_collision: bool = true
-
-## Tiles within this distance of the focus (to their nearest point) get a collider. Keep it
-## below the first lod_distances entry, so colliders are full detail.
-@export_range(0.0, 2048.0, 16.0) var collision_radius: float = 256.0
+## Tiles within this distance of the focus (to their nearest point) get a heightfield
+## collider, at runtime only. Keep it below the first VideoSettings.lod_distances entry, so
+## colliders are full detail. 0 = no collision.
+@export_range(0.0, 2048.0, 16.0, "suffix:m") var collision_radius: float = 256.0
 
 ## Physics layers of the terrain colliders. Takes effect for colliders built afterwards.
 @export_flags_3d_physics var collision_layer: int = 2
 
-@export_group("Grass")
-## Grass scattered near the focus on full-detail tiles. Leave empty for no grass.
-@export var grass: GrassScatter:
+## Where contents publish their footprints (set by GameWorld). Null = no contents.
+var contents: WorldContents:
 	set(v):
-		grass = TerrainUtils.rewatch(grass, v, _on_grass_changed)
-		_on_grass_changed()
-
-@export_group("Trees")
-## Trees over the whole island: models near the focus, billboards beyond, and at runtime
-## entities on the closest ones. Leave empty for no trees.
-@export var trees: TreeScatter:
-	set(v):
-		trees = TerrainUtils.rewatch(trees, v, _on_trees_changed)
-		_on_trees_changed()
-
-@export_group("Atmosphere")
-## Sun and environment whose colours follow the biome palettes at runtime. Leave empty to
-## keep them as they are.
-@export var sun: DirectionalLight3D
-@export var world_environment: WorldEnvironment
-
-@export_group("Camera clearance")
-## Grass and trees between the camera and this node, or very close to the camera, are hidden
-## (dithered) so they never block the view of it. Usually the player. Runtime only. The size
-## of the clear area is set in the grass and tree materials (camera_clearance group).
-@export var clearance_target: Node3D
-## Height above clearance_target's origin to keep in view, in metres (e.g. the chest).
-@export_range(0.0, 4.0, 0.05, "suffix:m") var clearance_height: float = 1.0
-
-@export_group("")
-## Who detail and collision follow. Defaults to the current camera (the editor's in the editor).
-@export var focus: Node3D
+		if contents and contents.footprints_changed.is_connected(_on_footprints_changed):
+			contents.footprints_changed.disconnect(_on_footprints_changed)
+		contents = v
+		if contents:
+			contents.footprints_changed.connect(_on_footprints_changed)
 
 # Created before the exported properties are assigned, so their setters can use them.
 var _collision: TerrainCollision = TerrainCollision.new(self)
 var _quadtree: TerrainQuadtree = TerrainQuadtree.new(self, _collision)
 var _grass: TerrainGrass = TerrainGrass.new(self, _quadtree)
-var _trees: TerrainTrees = TerrainTrees.new(self, _quadtree)
-var _atmosphere: TerrainAtmosphere = TerrainAtmosphere.new(self)
-var _dirty: bool = false
-var _clearance_on: bool = false
-var _timer: float = 0.0
-
-
-func _ready() -> void:
-	if generator == null:
-		generator = TerrainGenerator.new()
-	rebuild()
+var _definition: WorldDefinition
+var _video: VideoSettings
+var _render_radius: float = INF
 
 
 func _exit_tree() -> void:
+	wait_for_jobs()
+
+
+# --- Run by GameWorld -----------------------------------------------------------
+
+## Drops everything and lays out the terrain of a prepared `definition` around `center`.
+func rebuild(definition: WorldDefinition, video: VideoSettings, center: Vector2) -> void:
+	_definition = definition
+	_video = video
+	_grass.clear()
+	_grass.mark_stale()
+	if definition == null or definition.terrain == null:
+		_quadtree.clear()
+		return
+	_quadtree.rebuild(definition.terrain, center)
+
+
+## Every tick: tile detail, colliders and grass cells. Returns true if tile detail changed.
+func update(center: Vector2) -> bool:
+	var detail_changed: bool = _quadtree.needs_refresh(center)
+	if detail_changed:
+		_quadtree.refresh_detail(center)
+	_collision.update(_quadtree.tiles, center)
+	_grass.update(center, _video)
+	return detail_changed
+
+
+## Every frame: finished and new tile and grass jobs. Returns true if tiles were built.
+func process(center: Vector2) -> bool:
+	var changed: bool = _quadtree.collect_finished_jobs(center)
+	changed = _quadtree.start_jobs() or changed
+	_grass.process(center)
+	return changed
+
+
+## True once the tiles within `radius` of `center`, the colliders and the grass around it are
+## built. Tiles further out may still be building (they fill in at the horizon).
+func is_loaded(center: Vector2, radius: float = INF) -> bool:
+	if _definition == null:
+		return true
+	if _quadtree.needs_refresh(center) or _quadtree.pending_count(center, radius) > 0:
+		return false
+	if _collision.has_missing_colliders(_quadtree.tiles, center):
+		return false
+	return _grass.is_loaded(center)
+
+
+func wait_for_jobs() -> void:
 	_quadtree.wait_for_jobs()
-	_trees.wait_for_jobs()
 	_grass.wait_for_jobs()
 
 
-func _process(delta: float) -> void:
-	var center: Vector2 = _focus_xz()
-	var changed: bool = _quadtree.collect(center)
-	_timer += delta
-	if _timer >= 0.25:
-		_timer = 0.0
-		if _quadtree.needs_refresh(center):
-			_quadtree.refresh_detail(center)
-			changed = true
-		_collision.update(_quadtree.tiles, center)
-		_trees.update(center)
-		_grass.update(center)
-		_atmosphere.update_target(center)
-	changed = _quadtree.dispatch() or changed
-	_trees.collect(center)
-	_trees.dispatch(center)
-	_trees.update_view(center)
-	_grass.collect(center)
-	_grass.dispatch(center)
-	_grass.update_view(center)
-	_atmosphere.process(delta)
-	_update_clearance()
-	if changed and Engine.is_editor_hint():
-		update_configuration_warnings()
+## Tiles still to build (queued or running).
+func pending_count() -> int:
+	return _quadtree.pending_count()
 
 
-## Hands clearance_target's position to the grass and tree materials (runtime only).
-func _update_clearance() -> void:
-	var enabled: bool = not Engine.is_editor_hint() and is_instance_valid(clearance_target) \
-			and clearance_target.is_inside_tree()
-	if not enabled and not _clearance_on:
+## True while ground the player can reach is still being built. Other world work waits for it,
+## so worker threads go to the ground first.
+func is_ground_pending(center: Vector2) -> bool:
+	return _quadtree.ground_pending(center)
+
+
+## How far the world is loaded around the focus, in metres (INF = everything).
+func set_render_radius(radius: float) -> void:
+	if radius == _render_radius:
 		return
-	_clearance_on = enabled
-	var target: Vector3 = clearance_target.global_position + Vector3.UP * clearance_height if enabled else Vector3.ZERO
-	_trees.set_clearance(enabled, target)
-	_grass.set_clearance(enabled, target)
+	_render_radius = radius
+	_quadtree.invalidate_detail()
 
 
-# --- Building ---------------------------------------------------------------------
-
-func roll_new_seed() -> void:
-	if generator == null:
-		return
-	generator.roll_new_seed()
-	rebuild()
+func get_render_radius() -> float:
+	return _render_radius
 
 
-func rebuild() -> void:
-	_grass.clear()
-	_trees.clear()
-	if generator == null:
-		_quadtree.clear()
-		_dirty = false
-		return
-
-	# prepare() assigns noise seeds, which emits `changed`, so clear the dirty flag after it.
-	generator.prepare()
-	_dirty = false
+## The video settings changed: tile levels and grass follow them.
+func apply_video(video: VideoSettings) -> void:
+	_video = video
 	_grass.mark_stale()
-	_trees.mark_stale()
-	if material:
-		material.set_shader_parameter(&"height", generator.get_peak_height())
-	_apply_palette()
-	_quadtree.rebuild(generator, _focus_xz())
-	if Engine.is_editor_hint():
-		update_configuration_warnings()
-
-
-# --- Focus ------------------------------------------------------------------------
-
-## The focus position in this node's XZ plane.
-func _focus_xz() -> Vector2:
-	var world: Vector3 = global_position
-	if focus:
-		world = focus.global_position
+	# A different number of levels changes the roots, so the tiles are laid out again.
+	if _definition and _definition.terrain and video.lod_distances.size() != _quadtree.built_lod_count:
+		_quadtree.rebuild(_definition.terrain, _quadtree.get_center())
 	else:
-		var camera: Camera3D = _camera()
-		if camera:
-			world = camera.global_position
-	var local: Vector3 = to_local(world)
-	return Vector2(local.x, local.z)
+		_quadtree.invalidate_detail()
 
 
-func _camera() -> Camera3D:
-	if Engine.is_editor_hint():
-		# Looked up by name, so exported games never reference the editor-only class.
-		var editor: Object = Engine.get_singleton("EditorInterface") \
-				if Engine.has_singleton("EditorInterface") else null
-		if editor:
-			var viewport: SubViewport = editor.get_editor_viewport_3d(0)
-			if viewport:
-				return viewport.get_camera_3d()
-		return null
-	var viewport: Viewport = get_viewport()
-	return viewport.get_camera_3d() if viewport else null
-
-
-# --- Editor plumbing ------------------------------------------------------------
-
-func queue_rebuild() -> void:
-	_dirty = true
-	if Engine.is_editor_hint():
-		update_configuration_warnings()
-
-
-func _on_grass_changed() -> void:
+## The world's grass settings changed.
+func mark_grass_stale() -> void:
 	_grass.mark_stale()
 
 
-## New colours reach the grass and tree materials when they are rebuilt; trees are scattered
-## again, since each one's leaf colour is picked while scattering.
-func _on_palette_changed() -> void:
-	_apply_palette()
-	_grass.mark_stale()
-	_trees.mark_stale()
+## How far from the focus the terrain needs settled footprints (see WorldContents).
+func get_footprint_reach() -> float:
+	var grass: GrassScatter = get_grass()
+	if grass == null:
+		return 0.0
+	return _grass.get_footprint_reach() + grass.content_gap
 
 
-func _apply_palette() -> void:
-	if palette and material:
-		palette.apply(material)
+## Camera clearance for the grass (see GameWorld "Camera clearance").
+func set_clearance(enabled: bool, target: Vector3, radius: float, near: float) -> void:
+	_grass.set_clearance(enabled, target, radius, near)
 
 
-## Grass keeps clear of trunks, so it follows the trees.
-func _on_trees_changed() -> void:
-	_trees.mark_stale()
-	_grass.mark_stale()
+# --- For the helpers --------------------------------------------------------------------
+
+func get_generator() -> TerrainGenerator:
+	return _definition.terrain if _definition else null
 
 
-## True once everything around the focus is built: every terrain tile, colliders near the
-## focus, the nearby trees (models, billboards, entities) and the grass. For loading screens:
-## GameCore waits for this (and for smooth frames) before handing control to the player.
-func is_loaded() -> bool:
-	if generator == null:
-		return true
-	if _dirty or _quadtree.pending_count() > 0:
-		return false
-	var center: Vector2 = _focus_xz()
-	if _collision.pending(_quadtree.tiles, center):
-		return false
-	return _trees.is_loaded(center) and _grass.is_loaded()
+func get_grass() -> GrassScatter:
+	return _definition.grass if _definition else null
 
 
-## Trunk circles reaching into a square, for the grass: see TerrainTrees.clearings().
-func get_tree_clearings(origin: Vector2, size: float) -> Variant:
-	return _trees.clearings(origin, size)
+func get_lod_distances() -> PackedFloat32Array:
+	return _video.lod_distances if _video else PackedFloat32Array()
+
+
+## Footprints of contents with any of `effects` overlapping `area`, or null while some there
+## are not settled yet (see WorldContents.get_footprints()). Empty without contents.
+func get_footprints(area: Rect2, effects: int) -> Variant:
+	if contents == null:
+		return [] as Array[ContentFootprint]
+	return contents.get_footprints(area, effects)
+
+
+## A tile's mesh was rebuilt in place (footprints changed under it): its grass grows again.
+func on_tile_rebuilt(tile: TerrainTile) -> void:
+	if tile.level == 0:
+		_grass.invalidate_area(Rect2(tile.corner, Vector2.ONE * tile.size))
+
+
+# --- Footprints --------------------------------------------------------------------------
+
+## Contents changed in `area`: decorators there grow again, levelled ground is rebuilt.
+func _on_footprints_changed(area: Rect2, effects: int) -> void:
+	if effects & ContentFootprint.Effect.FLATTEN:
+		# Rebuilt tiles re-scatter their own grass (on_tile_rebuilt()).
+		_quadtree.invalidate_area(area)
+	if effects & ContentFootprint.Effect.CLEAR_DECORATORS:
+		var grass: GrassScatter = get_grass()
+		_grass.invalidate_area(area.grow(grass.content_gap if grass else 0.0))
+
+
+func _request_rebuild() -> void:
+	var world: GameWorld = get_parent() as GameWorld
+	if world:
+		world.queue_rebuild()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
-	var warnings: PackedStringArray = PackedStringArray()
-	if generator == null:
-		warnings.append("Assign a TerrainGenerator.")
-	if _dirty:
-		warnings.append("Pending changes. Press Rebuild to apply them.")
-	var pending: int = _quadtree.pending_count()
-	if pending > 0:
-		warnings.append("Building terrain: %d tiles left." % pending)
-	if not lod_distances.is_empty() and collision_radius > lod_distances[0]:
-		warnings.append("collision_radius reaches past full detail; far colliders follow the coarser meshes.")
-	return warnings
+	if get_parent() is not GameWorld:
+		return PackedStringArray(["Terrain is run by a GameWorld parent."])
+	return PackedStringArray()

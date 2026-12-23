@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game_core/ui/pause_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://src/ui/menu/menu_theme.tres" id="2_theme"]
+
+[node name="PauseScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -492.5
+offset_top = 143.0
+offset_right = 492.5
+offset_bottom = 348.0
+grow_horizontal = 2
+theme_type_variation = &"MenuTitleLabel"
+theme_override_font_sizes/font_size = 80
+text = "Game Paused"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -215.0
+offset_right = 290.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="ContinueGameButton" type="Button" parent="./Buttons"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Continue"
+
+[node name="OptionsButton" type="Button" parent="./Buttons"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Options"
+
+[node name="BackToMenuButton" type="Button" parent="./Buttons"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Back to menu"
+
+[node name="ExitGameButton" type="Button" parent="./Buttons"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Exit the game"
+
+[connection signal="pressed" from="Buttons/ContinueGameButton" to="." method="_on_continue_game_button_pressed"]
+[connection signal="pressed" from="Buttons/OptionsButton" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="Buttons/BackToMenuButton" to="." method="_on_back_to_menu_button_pressed"]
+[connection signal="pressed" from="Buttons/ExitGameButton" to="." method="_on_exit_game_button_pressed"]

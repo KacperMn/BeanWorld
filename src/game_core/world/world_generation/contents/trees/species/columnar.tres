@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bjt2lcnult8s" path="res://addons/stylized_trees/Models/STColumnar1.fbx" id="12_stcolumnar1"]
+[ext_resource type="PackedScene" uid="uid://b7ewitdb1pm2v" path="res://addons/stylized_trees/Models/STColumnar2.fbx" id="13_stcolumnar2"]
+[ext_resource type="PackedScene" uid="uid://dna8pepquwm2l" path="res://addons/stylized_trees/Models/STColumnar3.fbx" id="14_stcolumnar3"]
+[ext_resource type="PackedScene" uid="uid://d3ebcj4624lqj" path="res://addons/stylized_trees/Models/STColumnar4.fbx" id="15_stcolumnar4"]
+[ext_resource type="Texture2D" uid="uid://cpew7dv341v7s" path="res://addons/stylized_trees/Textures/STLeafTexture2.png" id="16_stleaftexture2"]
+[ext_resource type="Texture2D" uid="uid://dfejg5uq5v5ki" path="res://addons/stylized_trees/Textures/STColumnarTrunkTexture.png" id="17_stcolumnartrunktexture"]
+
+[resource]
+resource_name = "Columnar"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("12_stcolumnar1"), ExtResource("13_stcolumnar2"), ExtResource("14_stcolumnar3"), ExtResource("15_stcolumnar4")])
+leaf_texture = ExtResource("16_stleaftexture2")
+trunk_texture = ExtResource("17_stcolumnartrunktexture")
+min_scale = 1.2000000000000002
+max_scale = 2.0

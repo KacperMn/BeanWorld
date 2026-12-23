@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://rxs8vwtjuarj"]
+
+[ext_resource type="Script" uid="uid://cenyt4e0cjfuq" path="res://src/game_core/world/world_generation/game_world.gd" id="1_hkgfd"]
+[ext_resource type="Resource" uid="uid://dow34k7wr4qcf" path="res://src/game_core/world/world_generation/default_world.tres" id="2_xgaq8"]
+[ext_resource type="Script" uid="uid://b3ialfa2hggw3" path="res://src/game_core/world/world_generation/terrain/terrain.gd" id="5_tc7vt"]
+[ext_resource type="Material" uid="uid://fsvli7vyqx21" path="res://src/game_core/world/world_generation/terrain/shading/terrain_material.tres" id="6_255ln"]
+[ext_resource type="Script" uid="uid://6xvlx84qrv76" path="res://src/game_core/world/world_generation/contents/world_contents.gd" id="7_hurvv"]
+[ext_resource type="Environment" path="res://src/game_core/world/world_generation/environment/world_environment.tres" id="8_env"]
+
+[node name="GameWorld" type="Node3D" unique_id=1497900705 node_paths=PackedStringArray("terrain", "contents", "sun", "world_environment")]
+script = ExtResource("1_hkgfd")
+definition = ExtResource("2_xgaq8")
+terrain = NodePath("Terrain")
+contents = NodePath("WorldContents")
+sun = NodePath("DirectionalLight3D")
+world_environment = NodePath("WorldEnvironment")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1984216237]
+transform = Transform3D(-0.8660254, -0.26495966, 0.4240241, 0, 0.8480482, 0.52991927, -0.50000006, 0.45892355, -0.7344312, 0, 15.802486, 0)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_normal_bias = 0.839
+directional_shadow_max_distance = 108.1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2137064921]
+environment = ExtResource("8_env")
+
+[node name="Terrain" type="Node3D" parent="." unique_id=1370598278]
+script = ExtResource("5_tc7vt")
+material = ExtResource("6_255ln")
+
+[node name="WorldContents" type="Node3D" parent="." unique_id=1370598279]
+script = ExtResource("7_hurvv")

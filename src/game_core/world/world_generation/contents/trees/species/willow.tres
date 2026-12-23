@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dbq1u17324qgb" path="res://addons/stylized_trees/Models/STWillow1.fbx" id="18_stwillow1"]
+[ext_resource type="PackedScene" uid="uid://0doe0j4umcqr" path="res://addons/stylized_trees/Models/STWillow2.fbx" id="19_stwillow2"]
+[ext_resource type="PackedScene" uid="uid://bbv5hjjqwtfln" path="res://addons/stylized_trees/Models/STWillow3.fbx" id="20_stwillow3"]
+[ext_resource type="Texture2D" uid="uid://boq5rq0u0e3mw" path="res://addons/stylized_trees/Textures/STWillowLeafTexture.png" id="21_stwillowleaftexture"]
+[ext_resource type="Texture2D" uid="uid://dpbvqppx5jhlb" path="res://addons/stylized_trees/Textures/STWillowTrunkTexture.png" id="22_stwillowtrunktexture"]
+
+[resource]
+resource_name = "Willow"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("18_stwillow1"), ExtResource("19_stwillow2"), ExtResource("20_stwillow3")])
+leaf_texture = ExtResource("21_stwillowleaftexture")
+trunk_texture = ExtResource("22_stwillowtrunktexture")
+min_scale = 1.0
+max_scale = 2.5
+max_height = 9.0

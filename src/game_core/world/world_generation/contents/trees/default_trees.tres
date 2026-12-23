@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TreeScatter" format=3 uid="uid://8xjho14c50ay"]
+
+[ext_resource type="Script" uid="uid://dgo22iplf17e1" path="res://src/game_core/world/world_generation/contents/trees/tree_scatter.gd" id="1_tree_scatter"]
+[ext_resource type="Material" uid="uid://dlnmrhfjixygp" path="res://src/game_core/world/world_generation/contents/trees/tree_material.tres" id="3_tree_material"]
+[ext_resource type="Material" uid="uid://bqbxivvr5owlt" path="res://src/game_core/world/world_generation/contents/trees/tree_impostor_material.tres" id="4_tree_impostor_material"]
+[ext_resource type="PackedScene" uid="uid://cer48jq3hou7d" path="res://src/game_core/entities/tree/tree_entity.tscn" id="5_tree_entity"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_70c7n"]
+frequency = 0.0055555557
+
+[resource]
+script = ExtResource("1_tree_scatter")
+material = ExtResource("3_tree_material")
+impostor_material = ExtResource("4_tree_impostor_material")
+spacing = 8.0
+entity_scene = ExtResource("5_tree_entity")
+full_slope = 20.0
+max_slope = 32.0
+clustering = 1.0
+cluster_noise = SubResource("FastNoiseLite_70c7n")

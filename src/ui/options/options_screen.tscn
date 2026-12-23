@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/options/options_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://src/ui/menu/menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://src/ui/options/video_options.tscn" id="3_options"]
+
+[node name="OptionsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="VideoOptions" parent="." instance=ExtResource("3_options")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -440.0
+offset_right = 560.0
+offset_bottom = 440.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Biome" format=3 uid="uid://b61pkg5yqeo2g"]
+
+[ext_resource type="Script" uid="uid://c805u2e3yixg7" path="res://src/game_core/world/world_generation/terrain/biomes/biome.gd" id="1_biome"]
+[ext_resource type="Script" uid="uid://o8qy36ck1qyx" path="res://src/game_core/world/world_generation/terrain/biomes/biome_palette.gd" id="2_palette"]
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="3_species_script"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/columnar.tres" id="4_columnar"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/pine.tres" id="5_pine"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/dead_pine.tres" id="6_dead_pine"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/dead_tree.tres" id="7_dead_tree"]
+
+[sub_resource type="Gradient" id="Gradient_ground"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 1)
+colors = PackedColorArray(0.5, 0.58, 0.46, 1, 0.66, 0.72, 0.7, 1, 0.86, 0.9, 0.95, 1, 0.97, 0.98, 1, 1)
+
+[sub_resource type="Resource" id="Palette"]
+script = ExtResource("2_palette")
+ground = SubResource("Gradient_ground")
+patch_color = Color(0.78, 0.86, 0.97, 1)
+rock_color = Color(0.43, 0.46, 0.53, 1)
+sand_color = Color(0.72, 0.72, 0.68, 1)
+leaf_colors = Dictionary[Color, float]({
+Color(0.15, 0.31, 0.21, 1): 4.0,
+Color(0.19, 0.36, 0.35, 1): 3.0,
+Color(0.52, 0.63, 0.6, 1): 1.0
+})
+bark_tint = Color(0.86, 0.89, 0.96, 1)
+sun_color = Color(0.93, 0.96, 1, 1)
+sun_energy = 1.2
+sky_top_color = Color(0.25, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.82, 0.88, 0.94, 1)
+fog_color = Color(0.82, 0.87, 0.94, 1)
+fog_density = 0.0012
+
+[resource]
+resource_name = "Frostlands"
+script = ExtResource("1_biome")
+palette = SubResource("Palette")
+relief_shape = 1
+grass_coverage = 0.2
+tree_coverage = 0.4
+tree_species = Dictionary[ExtResource("3_species_script"), float]({
+ExtResource("4_columnar"): 0.15,
+ExtResource("5_pine"): 1.0,
+ExtResource("6_dead_pine"): 0.12,
+ExtResource("7_dead_tree"): 0.05
+})

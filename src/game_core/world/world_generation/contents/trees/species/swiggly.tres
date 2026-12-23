@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://14k7eya6b7ga" path="res://addons/stylized_trees/Models/STSwiggly1.fbx" id="23_stswiggly1"]
+[ext_resource type="PackedScene" uid="uid://d02lselbukia1" path="res://addons/stylized_trees/Models/STSwiggly2.fbx" id="24_stswiggly2"]
+[ext_resource type="PackedScene" uid="uid://duadaxm32h21p" path="res://addons/stylized_trees/Models/STSwiggly3.fbx" id="25_stswiggly3"]
+[ext_resource type="PackedScene" uid="uid://d2j4ln584l4gv" path="res://addons/stylized_trees/Models/STSwiggly4.fbx" id="26_stswiggly4"]
+[ext_resource type="Texture2D" uid="uid://jpkvkkaegfhx" path="res://addons/stylized_trees/Textures/STLeafTexture1.png" id="27_stleaftexture1"]
+[ext_resource type="Texture2D" uid="uid://bxvlkksgnuhpi" path="res://addons/stylized_trees/Textures/STSwigglyTrunkTexture.png" id="28_stswigglytrunktexture"]
+
+[resource]
+resource_name = "Swiggly"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("23_stswiggly1"), ExtResource("24_stswiggly2"), ExtResource("25_stswiggly3"), ExtResource("26_stswiggly4")])
+leaf_texture = ExtResource("27_stleaftexture1")
+trunk_texture = ExtResource("28_stswigglytrunktexture")
+min_scale = 2.0
+max_scale = 4.0

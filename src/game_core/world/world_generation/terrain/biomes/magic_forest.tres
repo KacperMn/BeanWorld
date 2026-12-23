@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Biome" format=3 uid="uid://cigyhppxqyd0m"]
+
+[ext_resource type="Script" uid="uid://c805u2e3yixg7" path="res://src/game_core/world/world_generation/terrain/biomes/biome.gd" id="1_biome"]
+[ext_resource type="Script" uid="uid://o8qy36ck1qyx" path="res://src/game_core/world/world_generation/terrain/biomes/biome_palette.gd" id="2_palette"]
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="3_species_script"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/oak.tres" id="4_oak"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/swiggly.tres" id="5_swiggly"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/dead_tree.tres" id="6_dead_tree"]
+
+[sub_resource type="Gradient" id="Gradient_ground"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.3, 0.44, 0.14, 1, 0.46, 0.55, 0.16, 1, 0.56, 0.5, 0.24, 1)
+
+[sub_resource type="Resource" id="Palette"]
+script = ExtResource("2_palette")
+ground = SubResource("Gradient_ground")
+patch_color = Color(0.66, 0.36, 0.14, 1)
+rock_color = Color(0.42, 0.37, 0.42, 1)
+sand_color = Color(0.76, 0.67, 0.5, 1)
+leaf_colors = Dictionary[Color, float]({
+Color(0.62, 0.08, 0.16, 1): 4.0,
+Color(0.82, 0.26, 0.1, 1): 2.0,
+Color(0.86, 0.6, 0.14, 1): 3.0,
+Color(0.55, 0.1, 0.34, 1): 1.0
+})
+bark_tint = Color(0.96, 0.86, 0.86, 1)
+sun_color = Color(1, 0.8, 0.68, 1)
+sun_energy = 1.3
+sky_top_color = Color(0.17, 0.42, 0.66, 1)
+sky_horizon_color = Color(0.95, 0.78, 0.66, 1)
+fog_color = Color(0.92, 0.73, 0.66, 1)
+fog_density = 0.0009
+
+[resource]
+resource_name = "Magic forest"
+script = ExtResource("1_biome")
+palette = SubResource("Palette")
+tree_species = Dictionary[ExtResource("3_species_script"), float]({
+ExtResource("4_oak"): 0.25,
+ExtResource("5_swiggly"): 1.0,
+ExtResource("6_dead_tree"): 0.06
+})

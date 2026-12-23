@@ -1,23 +1,25 @@
 class_name TreeEntity
 extends Entity
-## A tree near the focus as an Entity: trunk collision and health. TerrainTrees puts one over
-## every tree within TreeScatter.entity_radius at runtime and pools it again out of range. The
-## tree itself stays drawn by the terrain's MultiMeshes, so this scene has no mesh.
+## A tree near the focus as an Entity: trunk collision and health. The world's contents
+## (TreeLayer, through ContentEntities) put one over every tree within TreeScatter.entity_radius
+## at runtime and pool it again out of range. The tree itself stays drawn by the tree layer's
+## MultiMeshes, so this scene has no mesh.
 ## Trees never move: the movement state machine is switched off. The health bar shows once the
 ## tree is hurt. Death isn't handled yet.
 
-## Stable id of the tree: (cell x, cell z, spot), see TerrainTrees. The same every run.
-var tree_id: Vector3i
+## Stable content id of the tree ("trees/<cell x>/<cell z>/<spot>", see TreeLayer). The same
+## every run; WorldContents.remove() takes it to fell the tree.
+var content_id: String
 var species: TreeSpecies
 ## Height of the drawn tree in metres.
 var tree_height: float = 0.0
 
 
-## Places the entity on tree `id` (foot in the terrain's space). Called by TerrainTrees before
-## the node enters the tree, on fresh and on pooled entities alike.
-func configure(id: Vector3i, tree_species: TreeSpecies, foot: Vector3, angle: float,
+## Places the entity on tree `id` (foot in the world's space). Called by TreeLayer before the
+## node enters the tree, on fresh and on pooled entities alike.
+func configure(id: String, tree_species: TreeSpecies, foot: Vector3, angle: float,
 		trunk_radius: float, height: float) -> void:
-	tree_id = id
+	content_id = id
 	species = tree_species
 	tree_height = height
 	position = foot

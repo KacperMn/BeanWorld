@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bqbxivvr5owlt"]
+
+[ext_resource type="Shader" uid="uid://ci40rjmlqj5rr" path="res://src/game_core/world/world_generation/contents/trees/tree_impostor.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")

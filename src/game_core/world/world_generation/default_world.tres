@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="WorldDefinition" format=3 uid="uid://dow34k7wr4qcf"]
+
+[ext_resource type="Script" uid="uid://b44ff18yp8lp4" path="res://src/game_core/world/world_generation/world_definition.gd" id="0_definition"]
+[ext_resource type="FastNoiseLite" uid="uid://dd2ro4fih5m3o" path="res://src/game_core/world/world_generation/terrain/generator/noise/detail_noise.tres" id="3_qunf8"]
+[ext_resource type="Script" uid="uid://dm3liwntjnjaq" path="res://src/game_core/world/world_generation/terrain/generator/biome_map.gd" id="6_qunf8"]
+[ext_resource type="Script" uid="uid://dpa0qhw1eghjx" path="res://src/game_core/world/world_generation/terrain/generator/island_shape.gd" id="7_e1ypy"]
+[ext_resource type="FastNoiseLite" uid="uid://dsm5oeudxe3kn" path="res://src/game_core/world/world_generation/terrain/generator/noise/shore_noise.tres" id="8_gjira"]
+[ext_resource type="FastNoiseLite" uid="uid://b58wnevkegyg8" path="res://src/game_core/world/world_generation/terrain/generator/noise/mountain_range_noise.tres" id="9_84rto"]
+[ext_resource type="Script" uid="uid://c1b24kncfkwr2" path="res://src/game_core/world/world_generation/terrain/generator/mountain_range.gd" id="10_gjira"]
+[ext_resource type="FastNoiseLite" uid="uid://56yl350g26oe" path="res://src/game_core/world/world_generation/terrain/generator/noise/base_terrain_noise.tres" id="11_4wcia"]
+[ext_resource type="Script" uid="uid://5g2tcqocjsge" path="res://src/game_core/world/world_generation/terrain/generator/terrain_generator.gd" id="12_84rto"]
+[ext_resource type="Script" uid="uid://cgupi3ew1lvb" path="res://src/game_core/world/world_generation/terrain/generator/plate_map.gd" id="12_gjira"]
+[ext_resource type="Material" uid="uid://crjvxqpwi2owo" path="res://src/game_core/world/world_generation/terrain/grass/terrain_grass_material.tres" id="13_e1ypy"]
+[ext_resource type="Script" uid="uid://ugvjck1qrv8u" path="res://src/game_core/world/world_generation/terrain/grass/grass_scatter.gd" id="14_grass"]
+[ext_resource type="Resource" uid="uid://8xjho14c50ay" path="res://src/game_core/world/world_generation/contents/trees/default_trees.tres" id="15_trees"]
+[ext_resource type="Script" uid="uid://c805u2e3yixg7" path="res://src/game_core/world/world_generation/terrain/biomes/biome.gd" id="17_biome"]
+[ext_resource type="Resource" uid="uid://c4wamhspcdl85" path="res://src/game_core/world/world_generation/terrain/biomes/plains.tres" id="18_plains"]
+[ext_resource type="Resource" uid="uid://cigyhppxqyd0m" path="res://src/game_core/world/world_generation/terrain/biomes/magic_forest.tres" id="19_magic_forest"]
+[ext_resource type="Resource" uid="uid://b61pkg5yqeo2g" path="res://src/game_core/world/world_generation/terrain/biomes/frostlands.tres" id="20_frostlands"]
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("14_grass")
+material = ExtResource("13_e1ypy")
+density = 2.4
+min_blade_height = 0.48
+max_blade_height = 1.68
+
+[sub_resource type="Resource" id="Resource_rdn5k"]
+script = ExtResource("6_qunf8")
+base_biome = ExtResource("18_plains")
+biomes = Array[ExtResource("17_biome")]([ExtResource("19_magic_forest"), ExtResource("20_frostlands")])
+relief_noise = ExtResource("3_qunf8")
+
+[sub_resource type="Resource" id="Resource_tam24"]
+script = ExtResource("7_e1ypy")
+radii = Vector2(0.8, 0.75)
+shore_width = 0.06
+waterline = 0.8500000000000001
+shore_noise = ExtResource("8_gjira")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_84rto"]
+seed = 558550656
+frequency = 0.002
+fractal_octaves = 4
+
+[sub_resource type="Resource" id="Resource_r5wl2"]
+script = ExtResource("10_gjira")
+peak_noise = ExtResource("9_84rto")
+gap_noise = SubResource("FastNoiseLite_84rto")
+height = 145.0
+width = 105.0
+peak_sharpness = 0.75
+jaggedness = 0.7
+roughness = 0.15
+edge_wobble = 0.5
+gap_fraction = 0.4
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4wcia"]
+seed = 856568460
+frequency = 0.002
+fractal_octaves = 2
+
+[sub_resource type="Resource" id="Resource_vm2ou"]
+script = ExtResource("12_gjira")
+jitter = 0.4
+border_density = 0.7
+warp_noise = SubResource("FastNoiseLite_4wcia")
+warp_strength = 260.0
+
+[sub_resource type="Resource" id="Resource_3roic"]
+script = ExtResource("12_84rto")
+base_relief_noise = ExtResource("11_4wcia")
+relief_height = 60.0
+island = SubResource("Resource_tam24")
+plates = SubResource("Resource_vm2ou")
+mountains = SubResource("Resource_r5wl2")
+biomes = SubResource("Resource_rdn5k")
+
+[resource]
+script = ExtResource("0_definition")
+world_seed = 476338633
+size = 4096.0
+terrain = SubResource("Resource_3roic")
+grass = SubResource("Resource_grass")
+trees = ExtResource("15_trees")

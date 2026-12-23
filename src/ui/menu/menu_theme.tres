@@ -1,0 +1,52 @@
+[gd_resource type="Theme" format=3 uid="uid://bbpey7h8rq8wc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.7204674, 0.7204675, 0.7204674, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 5
+shadow_offset = Vector2(2, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 5
+shadow_offset = Vector2(2, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+bg_color = Color(0.29586652, 0.2958665, 0.2958665, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 5
+shadow_offset = Vector2(2, 4)
+
+[resource]
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_focus_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_pressed_color = Color(0.91954255, 0.9195426, 0.91954255, 1)
+Button/colors/font_pressed_color = Color(0.91954255, 0.9195426, 0.91954255, 1)
+Button/font_sizes/font_size = 32
+Button/styles/focus = SubResource("StyleBoxEmpty_none")
+Button/styles/hover = SubResource("StyleBoxFlat_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_pressed")
+CheckButton/styles/focus = SubResource("StyleBoxEmpty_none")
+CheckButton/styles/hover = SubResource("StyleBoxEmpty_none")
+CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_none")
+CheckButton/styles/normal = SubResource("StyleBoxEmpty_none")
+CheckButton/styles/pressed = SubResource("StyleBoxEmpty_none")
+MenuTitleLabel/base_type = &"Label"
+MenuTitleLabel/colors/font_color = Color(1, 1, 1, 1)
+MenuTitleLabel/colors/font_shadow_color = Color(0.003921569, 0.003921569, 0.003921569, 1)
+MenuTitleLabel/constants/shadow_offset_x = 5
+MenuTitleLabel/constants/shadow_offset_y = 5

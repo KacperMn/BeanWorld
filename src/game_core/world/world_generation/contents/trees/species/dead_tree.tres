@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bcdmtubhxspj2" path="res://addons/stylized_trees/Models/STOak5.fbx" id="36_stoak5"]
+[ext_resource type="PackedScene" uid="uid://cmh3ijka1xklj" path="res://addons/stylized_trees/Models/STColumnar5.fbx" id="37_stcolumnar5"]
+[ext_resource type="Texture2D" uid="uid://b1mm36xmyx3w4" path="res://addons/stylized_trees/Textures/STOakTrunkTexture.png" id="11_stoaktrunktexture"]
+
+[resource]
+resource_name = "Dead tree"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("36_stoak5"), ExtResource("37_stcolumnar5")])
+trunk_texture = ExtResource("11_stoaktrunktexture")
+min_scale = 1.2000000000000002
+max_scale = 1.5

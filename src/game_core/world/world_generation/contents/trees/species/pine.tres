@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TreeSpecies" format=3]
+
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ch2s5rx2nf7sl" path="res://addons/stylized_trees/Models/STPine1.fbx" id="29_stpine1"]
+[ext_resource type="PackedScene" uid="uid://bsg3k6e65twno" path="res://addons/stylized_trees/Models/STPine2.fbx" id="30_stpine2"]
+[ext_resource type="PackedScene" uid="uid://e2jhgmqu3bc0" path="res://addons/stylized_trees/Models/STPine3.fbx" id="31_stpine3"]
+[ext_resource type="PackedScene" uid="uid://bsbcjk443g1ol" path="res://addons/stylized_trees/Models/STPine4.fbx" id="32_stpine4"]
+[ext_resource type="Texture2D" uid="uid://c7lngr6nmuiqq" path="res://addons/stylized_trees/Textures/STPineLeafTexture.png" id="33_stpineleaftexture"]
+[ext_resource type="Texture2D" uid="uid://dk0pl1j8rqv1p" path="res://addons/stylized_trees/Textures/STPineTrunkTexture.png" id="34_stpinetrunktexture"]
+
+[resource]
+resource_name = "Pine"
+script = ExtResource("1_script")
+models = Array[PackedScene]([ExtResource("29_stpine1"), ExtResource("30_stpine2"), ExtResource("31_stpine3"), ExtResource("32_stpine4")])
+leaf_texture = ExtResource("33_stpineleaftexture")
+trunk_texture = ExtResource("34_stpinetrunktexture")
+min_scale = 1.1
+max_scale = 2.75

@@ -4,21 +4,21 @@ extends Resource
 ## Mountains along the borders of a PlateMap: steep walls rising to a sharp ridge of peaks.
 ## Returns height to ADD on top of whatever is there, so ranges can run out into the sea.
 ##
-## Shape: every cross-section is a steep-sided ridge whose top (the apex) follows the plate
-## border. Peaks, gaps and sinking into the sea only lower the apex; the walls keep the same
+## Shape: every cross-section is a steep-sided ridge whose top (the ridge line) follows the
+## plate border. Peaks, gaps and sinking into the sea only lower the ridge line; the walls keep the same
 ## steepness, so lower parts are also narrower and ranges end in points, never in flat slabs.
 
 ## Peaks along the ridge and the wobble of the walls. Keep it smooth (fractal gain around 0.5):
 ## a high gain turns the ridge into pillars. Created automatically if left empty.
-@export var noise: FastNoiseLite:
+@export var peak_noise: FastNoiseLite:
 	set(v):
-		noise = TerrainUtils.rewatch(noise, v, emit_changed)
+		peak_noise = WorldUtils.rewatch(peak_noise, v, emit_changed)
 		emit_changed()
 
 ## Decides where ranges are broken by openings. Created automatically if left empty.
 @export var gap_noise: FastNoiseLite:
 	set(v):
-		gap_noise = TerrainUtils.rewatch(gap_noise, v, emit_changed)
+		gap_noise = WorldUtils.rewatch(gap_noise, v, emit_changed)
 		emit_changed()
 
 ## Height of the tallest peaks above the ground, in metres. 0 disables the mountains.
@@ -61,9 +61,9 @@ extends Resource
 
 ## Roughly how much of each range is left open (0 = unbroken walls). Never near the coast,
 ## so a range running into the sea stays attached to the land.
-@export_range(0.0, 0.6, 0.05) var gaps: float = 0.25:
+@export_range(0.0, 0.6, 0.05) var gap_fraction: float = 0.25:
 	set(v):
-		gaps = v
+		gap_fraction = v
 		emit_changed()
 
 @export_group("Coast")
@@ -86,17 +86,17 @@ var _island: IslandShape
 
 
 func prepare(world_seed: int, plates: PlateMap, island: IslandShape) -> void:
-	_plates = plates
-	_island = island
-	if noise == null:
-		noise = TerrainUtils.make_noise(300.0, 3, 0.5)
+	link(plates, island)
+	if peak_noise == null:
+		peak_noise = WorldUtils.make_noise(300.0, 3, 0.5)
 	if gap_noise == null:
-		gap_noise = TerrainUtils.make_noise(500.0, 1, 0.5)
-	TerrainUtils.seed_noise(noise, TerrainUtils.sub_seed(world_seed, TerrainUtils.Stream.RANGE_NOISE))
-	TerrainUtils.seed_noise(gap_noise, TerrainUtils.sub_seed(world_seed, TerrainUtils.Stream.MOUNTAIN_GAPS))
+		gap_noise = WorldUtils.make_noise(500.0, 1, 0.5)
+	WorldUtils.seed_noise(peak_noise, WorldUtils.sub_seed(world_seed, WorldUtils.Stream.RANGE_NOISE))
+	WorldUtils.seed_noise(gap_noise, WorldUtils.sub_seed(world_seed, WorldUtils.Stream.MOUNTAIN_GAPS))
 
 
-## Takes over the prepared state of another copy: only the links to this copy's own modules.
+## Links this copy to its generator's other modules. All the prepared state there is: see
+## TerrainGenerator.duplicate_prepared().
 func link(plates: PlateMap, island: IslandShape) -> void:
 	_plates = plates
 	_island = island
@@ -107,64 +107,68 @@ func get_max_height() -> float:
 	return height * (1.0 + roughness)
 
 
-func get_height(x: float, z: float) -> float:
-	return get_height_from(x, z, _plates.sample(x, z))
-
-
-## Same as get_height(), for callers that already have PlateMap.sample() for this point.
-func get_height_from(x: float, z: float, border: Vector4) -> float:
+## Mountain height at a point, from its PlateMap.sample() result.
+func get_height(x: float, z: float, plate_sample: Vector4) -> float:
 	if height <= 0.0:
 		return 0.0
-	# border.y: distance to the nearest plate border that carries a range.
-	if border.y > width * (1.0 + edge_wobble):
+	# plate_sample.y: distance to the nearest plate border that carries a range.
+	var range_distance: float = plate_sample.y
+	if range_distance > width * (1.0 + edge_wobble):
 		return 0.0
 
-	var apex: float = _apex(x, z)
-	if apex <= 0.0:
+	var ridge_height: float = _relative_ridge_height(x, z)
+	if ridge_height <= 0.0:
 		return 0.0
 
-	# Walls keep their steepness, so a lower apex also means a narrower range.
-	var wobble: float = noise.get_noise_2d(x - 5000.0, z + 5000.0) * width * edge_wobble
-	var dist: float = maxf(border.y + wobble, 0.0)
-	var t: float = 1.0 - dist / (width * apex)
-	if t <= 0.0:
+	# Walls keep their steepness, so a lower ridge also means a narrower range.
+	var wobble: float = peak_noise.get_noise_2d(x - 5000.0, z + 5000.0) * width * edge_wobble
+	var distance_from_ridge: float = maxf(range_distance + wobble, 0.0)
+	# 1 on the ridge line, falling to 0 at the foot of the wall.
+	var up_the_wall: float = 1.0 - distance_from_ridge / (width * ridge_height)
+	if up_the_wall <= 0.0:
 		return 0.0
 
-	var h: float = pow(t, peak_sharpness)
+	var wall_profile: float = pow(up_the_wall, peak_sharpness)
 	# Bumps at ~1/4 the peak spacing, faded out at the foot so the base stays clean.
-	var bumps: float = noise.get_noise_2d(x * 4.0 + 1234.0, z * 4.0 - 4321.0) * roughness * minf(t * 4.0, 1.0)
-	return height * apex * maxf(h + bumps, 0.0)
+	var bumps: float = peak_noise.get_noise_2d(x * 4.0 + 1234.0, z * 4.0 - 4321.0) * roughness \
+			* minf(up_the_wall * 4.0, 1.0)
+	return height * ridge_height * maxf(wall_profile + bumps, 0.0)
 
 
-## Relative ridge height (0..1) at a point: peaks, gaps and sinking into the sea.
-func _apex(x: float, z: float) -> float:
-	var coast: float = _island.get_coast_distance(x, z)
+## Height of the ridge line at a point, relative to `height` (0..1): peaks, gaps and sinking
+## into the sea.
+func _relative_ridge_height(x: float, z: float) -> float:
+	var coast_distance: float = _island.get_coast_distance(x, z)
 
 	# Sinks into the sea within sea_reach. A little noise keeps the ends from being uniform.
-	var shore: float = coast + noise.get_noise_2d(x + 9000.0, z + 3000.0) * sea_falloff * 0.3
-	var ashore: float = smoothstep(-sea_reach, -sea_reach + sea_falloff, shore)
-	if ashore <= 0.0:
+	var noisy_coast_distance: float = coast_distance + peak_noise.get_noise_2d(x + 9000.0, z + 3000.0) * sea_falloff * 0.3
+	var above_sea: float = smoothstep(-sea_reach, -sea_reach + sea_falloff, noisy_coast_distance)
+	if above_sea <= 0.0:
 		return 0.0
 
 	# Gaps only well inland: the stretch that crosses the coast is always kept.
-	var inland: float = smoothstep(maxf(sea_reach, 100.0), maxf(sea_reach, 100.0) * 2.0, coast)
-	var open: float = maxf(_openness(x, z), 1.0 - inland)
-	if open <= 0.0:
+	var gap_free_distance: float = maxf(sea_reach, 100.0)
+	var gaps_allowed: float = smoothstep(gap_free_distance, gap_free_distance * 2.0, coast_distance)
+	var wall_presence: float = maxf(_wall_presence(x, z), 1.0 - gaps_allowed)
+	if wall_presence <= 0.0:
 		return 0.0
 
-	var peaks: float = TerrainUtils.unit(noise.get_noise_2d(x, z))
-	return lerpf(1.0 - jaggedness, 1.0, peaks) * open * ashore
+	var peak_value: float = WorldUtils.noise_to_unit(peak_noise.get_noise_2d(x, z))
+	return lerpf(1.0 - jaggedness, 1.0, peak_value) * wall_presence * above_sea
 
 
 ## 0 inside a gap, rising to 1 over `width` metres from its edge. Measured in metres (noise
 ## value over its slope), so range ends slope down as steeply as the walls, not more.
-func _openness(x: float, z: float) -> float:
-	var u: float = TerrainUtils.unit(gap_noise.get_noise_2d(x, z)) - gaps
-	if u <= 0.0:
+func _wall_presence(x: float, z: float) -> float:
+	var past_gap_edge: float = WorldUtils.noise_to_unit(gap_noise.get_noise_2d(x, z)) - gap_fraction
+	if past_gap_edge <= 0.0:
 		return 0.0
-	const E: float = 2.0
-	var slope: float = Vector2(
-		TerrainUtils.unit(gap_noise.get_noise_2d(x + E, z)) - TerrainUtils.unit(gap_noise.get_noise_2d(x - E, z)),
-		TerrainUtils.unit(gap_noise.get_noise_2d(x, z + E)) - TerrainUtils.unit(gap_noise.get_noise_2d(x, z - E)),
-	).length() / (2.0 * E)
-	return clampf(u / maxf(slope, 0.00001) / width, 0.0, 1.0)
+	const SLOPE_SAMPLE_OFFSET: float = 2.0
+	var noise_slope: float = Vector2(
+		WorldUtils.noise_to_unit(gap_noise.get_noise_2d(x + SLOPE_SAMPLE_OFFSET, z))
+				- WorldUtils.noise_to_unit(gap_noise.get_noise_2d(x - SLOPE_SAMPLE_OFFSET, z)),
+		WorldUtils.noise_to_unit(gap_noise.get_noise_2d(x, z + SLOPE_SAMPLE_OFFSET))
+				- WorldUtils.noise_to_unit(gap_noise.get_noise_2d(x, z - SLOPE_SAMPLE_OFFSET)),
+	).length() / (2.0 * SLOPE_SAMPLE_OFFSET)
+	var metres_past_gap_edge: float = past_gap_edge / maxf(noise_slope, 0.00001)
+	return clampf(metres_past_gap_edge / width, 0.0, 1.0)

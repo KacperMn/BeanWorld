@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="VideoSettings" format=3]
+
+[ext_resource type="Script" path="res://src/game_core/settings/video_settings.gd" id="1_video"]
+
+[resource]
+script = ExtResource("1_video")

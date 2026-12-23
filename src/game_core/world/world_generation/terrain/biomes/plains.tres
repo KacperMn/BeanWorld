@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Biome" format=3 uid="uid://c4wamhspcdl85"]
+
+[ext_resource type="Script" uid="uid://c805u2e3yixg7" path="res://src/game_core/world/world_generation/terrain/biomes/biome.gd" id="1_biome"]
+[ext_resource type="Script" uid="uid://o8qy36ck1qyx" path="res://src/game_core/world/world_generation/terrain/biomes/biome_palette.gd" id="2_palette"]
+[ext_resource type="Script" uid="uid://bdnm6fhg0burl" path="res://src/game_core/world/world_generation/contents/trees/tree_species.gd" id="3_species_script"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/oak.tres" id="4_oak"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/columnar.tres" id="5_columnar"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/willow.tres" id="6_willow"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/pine.tres" id="7_pine"]
+[ext_resource type="Resource" path="res://src/game_core/world/world_generation/contents/trees/species/dead_tree.tres" id="8_dead_tree"]
+
+[sub_resource type="Gradient" id="Gradient_ground"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(0.34, 0.5, 0.15, 1, 0.5, 0.64, 0.19, 1, 0.62, 0.64, 0.27, 1, 0.68, 0.64, 0.42, 1)
+
+[sub_resource type="Resource" id="Palette"]
+script = ExtResource("2_palette")
+ground = SubResource("Gradient_ground")
+patch_color = Color(0.74, 0.68, 0.27, 1)
+rock_color = Color(0.47, 0.44, 0.39, 1)
+sand_color = Color(0.82, 0.75, 0.53, 1)
+leaf_colors = Dictionary[Color, float]({
+Color(0.84, 0.63, 0.15, 1): 3.0,
+Color(0.6, 0.68, 0.2, 1): 3.0,
+Color(0.44, 0.55, 0.19, 1): 2.0,
+Color(0.86, 0.42, 0.12, 1): 1.0
+})
+sun_color = Color(1, 0.88, 0.72, 1)
+
+[resource]
+resource_name = "Plains"
+script = ExtResource("1_biome")
+palette = SubResource("Palette")
+tree_species = Dictionary[ExtResource("3_species_script"), float]({
+ExtResource("4_oak"): 1.0,
+ExtResource("5_columnar"): 0.6,
+ExtResource("6_willow"): 1.5,
+ExtResource("7_pine"): 0.12,
+ExtResource("8_dead_tree"): 0.03
+})

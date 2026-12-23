@@ -6,24 +6,21 @@ render_mode specular_disabled;
 // Grass blades coloured like the ground they stand on. Based on BinbunGrass's grass shader
 // (shape atlas, wind, dithered alpha); its palette lookup is replaced by the terrain's colour.
 // Per blade (MultiMesh custom data, written by GrassScatter):
-//   r = magic forest weight, g = frostlands weight, b = unused,
+//   r, g = biome weights (as the terrain's vertex colour, see BiomeMap), b = unused,
 //   a = rank 0..1 (random order), used to thin blades out with distance.
-// The palette colours and ground patches come from the include and are copied over from the
-// terrain material by TerrainGrass, so blades follow the ground's patches.
+// The palette colours come from terrain_globals.gdshaderinc; the ground patches are copied
+// over from the terrain material (WorldShading.copy_color_uniforms()), so blades follow them.
+// Uniforms marked "set by TerrainGrass" come from GrassScatter; values saved here are unused.
 // Lit with Godot's default model and an upward normal, like flat ground, so roots blend in.
 
-#include "../shading/terrain_color.gdshaderinc"
+#include "../../shading/terrain_color.gdshaderinc"
 #include "../shading/camera_clearance.gdshaderinc"
+// Blades shrink away over the detail fade, so the edge of the grass doesn't show as a line.
+#include "../../shading/scatter_detail.gdshaderinc"
 
 uniform bool billboard = true;
 
-// Blades shrink away between these distances from grass_center (set by TerrainGrass to the
-// focus and the grass radius), so the edge of the grass doesn't show as a line.
-uniform vec3 grass_center;
-uniform float fade_start = 30.0;
-uniform float fade_end = 48.0;
-
-// Distance thinning, set by TerrainGrass from GrassScatter. Must match GrassScatter.density_at():
+// Set by TerrainGrass: distance thinning. Must match GrassScatter.density_at():
 // full density up to full_density_radius, then (dist / full_density_radius) ^ density_exponent,
 // which falls by GrassScatter.density_falloff per doubling of the distance, never below
 // far_density. TerrainGrass draws only the blades kept here, so thinned blades cost nothing.
@@ -45,8 +42,14 @@ uniform float tip_brightness : hint_range(0.0, 2.0, 0.01) = 1.25;
 uniform float blade_variation : hint_range(0.0, 1.0, 0.01) = 0.15;
 
 group_uniforms Wind;
+// The blades bend in the shared wind (terrain_globals.gdshaderinc), in gusts from this pattern.
 uniform sampler2D wind_texture;
-uniform vec2 wind_velocity;
+// How far a blade's tip bends per metre of the shared wind strength (which is the trees' sway
+// 10 m up), times the gust.
+uniform float wind_bend : hint_range(0.0, 4.0, 0.01) = 1.4;
+// The gust pattern spans 1 / GUST_SCALE metres and travels GUST_TRAVEL m/s per unit of wind speed.
+const float GUST_SCALE = 0.03;
+const float GUST_TRAVEL = 0.43;
 
 group_uniforms Transparency;
 uniform float alpha_cut_start : hint_range(0.0, 1.0, 0.05) = 0.4;
@@ -58,27 +61,21 @@ uniform bool dithered_edges = true;
 varying flat vec3 ground;
 varying flat vec2 atlas_offset;
 
+// Pseudo-random 0..1 from a 2D position (Dave Hoskins' hash12).
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
 	p3 += dot(p3, p3.yzx + 33.33);
 	return fract((p3.x + p3.y) * p3.z);
 }
 
-// 4x4 Bayer threshold from bit operations (no array lookup in the fragment shader).
-float bayer4(vec2 frag) {
-	ivec2 p = ivec2(frag) & ivec2(3);
-	int v = p.x ^ p.y;
-	return float(((v & 1) << 3) | ((p.y & 1) << 2) | (v & 2) | ((p.y & 2) >> 1)) / 16.0;
-}
-
 void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	vec4 blade = INSTANCE_CUSTOM;
 	vec3 foot = MODEL_MATRIX[3].xyz;
-	float dist = distance(foot.xz, grass_center.xz);
+	float dist = distance(foot.xz, terrain_focus.xz);
 	float density = dist <= full_density_radius ? 1.0
 			: max(far_density, pow(dist / full_density_radius, density_exponent));
-	float fade = 1.0 - smoothstep(fade_start, fade_end, dist);
+	float fade = 1.0 - scatter_detail_cut(foot);
 
 	if (blade.a >= density || fade <= 0.0) {
 		// Thinned out or past the edge: collapse to a point so nothing is rasterised.
@@ -91,17 +88,20 @@ void vertex() {
 		vec3 color = terrain_ground_color(foot.y, blade.r, blade.g, foot.xz) * terrain_grain(foot.xz, 1.0, 3.0);
 		ground = color * (1.0 + (hash12(foot.xz) * 2.0 - 1.0) * blade_variation);
 
-		int tile = INSTANCE_ID % 4;
-		atlas_offset = vec2(float(tile % 2), float(tile / 2)) * 0.5;
+		int atlas_tile = INSTANCE_ID % 4;
+		atlas_offset = vec2(float(atlas_tile % 2), float(atlas_tile / 2)) * 0.5;
 
 		VERTEX.x *= 1.0 + far_widen * (1.0 - density) / max(1.0 - far_density, 0.001);
 		VERTEX *= fade;
 
 		// One wind sample per blade (at its foot), so the blade bends as a whole.
+		// Gusts (wind_texture) travel downwind at GUST_TRAVEL times the shared wind speed.
 		vec3 wind = vec3(0.0);
-		if (wind_velocity != vec2(0.0)) {
-			float n = textureLod(wind_texture, foot.xz * 0.03 - vec2(TIME * 0.01) * wind_velocity, 0.0).r;
-			wind = vec3(n * wind_velocity.x, 0.0, n * wind_velocity.y) * 0.25 * pow(1.0 - UV.y, 2.0);
+		if (terrain_wind_strength > 0.0) {
+			vec2 travelled = terrain_wind_direction * terrain_wind_speed * GUST_TRAVEL * TIME;
+			float gust = textureLod(wind_texture, (foot.xz - travelled) * GUST_SCALE, 0.0).r;
+			vec2 bend = terrain_wind_direction * gust * terrain_wind_strength * wind_bend;
+			wind = vec3(bend.x, 0.0, bend.y) * pow(1.0 - UV.y, 2.0);
 		}
 
 		if (billboard) {
@@ -120,13 +120,14 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	if (camera_clearance(world, CAMERA_POSITION_WORLD, PROJECTION_MATRIX) > bayer4(FRAGCOORD.xy)) {
+	vec3 world_position = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float threshold = dither_threshold(FRAGCOORD.xy);
+	if (camera_clearance(world_position, CAMERA_POSITION_WORLD, PROJECTION_MATRIX) > threshold) {
 		discard;
 	}
 	float shape = use_atlas ? texture(shape_atlas, UV * 0.5 + atlas_offset).r : texture(shape_texture, UV).r;
 	float alpha = clamp((shape - alpha_cut_start) / (alpha_cut_end - alpha_cut_start), 0.0, 1.0);
-	if (alpha < (dithered_edges ? bayer4(FRAGCOORD.xy) + 0.01 : 0.1)) {
+	if (alpha < (dithered_edges ? threshold : 0.1)) {
 		discard;
 	}
 	ALBEDO = ground * mix(tip_brightness, root_brightness, UV.y);

@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dlnmrhfjixygp"]
+
+[ext_resource type="Shader" uid="uid://d3hda2cju8beo" path="res://src/game_core/world/world_generation/contents/trees/tree.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/alpha_cut = 0.5
+shader_parameter/spherize = 0.85
+shader_parameter/leaf_backlight = 0.6
+shader_parameter/crown_bottom = 0.5
+shader_parameter/crown_top = 1.2
+shader_parameter/bark_tint = Color(1, 0.93, 0.86, 1)
+shader_parameter/bark_brightness = 1.1
+shader_parameter/bark_saturation = 0.65
+shader_parameter/flutter = 0.05
+shader_parameter/flutter_speed = 6.0
